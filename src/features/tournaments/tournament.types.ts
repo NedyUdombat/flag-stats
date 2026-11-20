@@ -1,4 +1,5 @@
 import type { Database } from "@/types/database/types";
+import type { TournamentListStatus } from "./tournament.constants";
 
 export type { TeamActionState as TournamentActionState } from "@/features/teams/team.types";
 export {
@@ -65,16 +66,25 @@ export type OpenTournamentRow = {
   age_group: string;
   season: string;
   start_date: string;
-  end_date: string;
+  end_date?: string | null;
   max_teams: number | null;
   league_name: string | null;
 };
 
 export type AdminTournamentsStats = [
+  all: number,
   draft: number,
   registration_open: number,
   in_progress: number,
+  completed: number,
+  cancelled: number,
+  deleted: number,
 ];
+
+export type AdminTournamentsStatsObject = {
+  s: TournamentListStatus;
+  value: number;
+}[];
 
 export interface ListAdminTournamentsResponse {
   rows: AdminTournamentRow[];

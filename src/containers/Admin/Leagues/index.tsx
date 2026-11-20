@@ -13,7 +13,7 @@ import { LeagueListHeader } from "./components/league-list-header";
 import { LeagueListPageStats } from "./components/league-list-page-stats";
 import { LeaguesTable } from "./components/leagues-table";
 
-interface TeamsAdminContainerProps {
+interface LeaguesAdminContainerProps {
   q: string | undefined;
   status: LeagueListStatus;
   canCreate: boolean;
@@ -29,7 +29,7 @@ export async function LeaguesAdminContainer({
   canCreate,
   result,
   stats,
-}: TeamsAdminContainerProps) {
+}: LeaguesAdminContainerProps) {
   const filters = {
     q,
     status: status === "active" ? undefined : status,

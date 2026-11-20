@@ -10,7 +10,7 @@ import {
   initialTournamentActionState,
   type TournamentActionState,
 } from "@/features/tournaments/tournament.types";
-import type { TournamentFormInitial } from ".";
+import type { TournamentFormInitial } from "./types";
 
 const DRAFT_STORAGE_KEY = "flagstats:draft:tournament-form";
 

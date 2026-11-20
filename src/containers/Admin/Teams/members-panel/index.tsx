@@ -129,7 +129,7 @@ export function MembersPanel({ teamId, members, invites, teamName }: Props) {
               >
                 {/* Athlete information */}
                 <div className="flex min-w-0 items-center gap-3">
-                  <div className="flex size-9 shrink-0 items-center justify-center rounded-md bg-white/[0.04] text-zs-muted">
+                  <div className="flex size-9 shrink-0 items-center justify-center rounded-md bg-white/4 text-zs-muted">
                     <UserRoundIcon size={17} strokeWidth={1.7} />
                   </div>
 

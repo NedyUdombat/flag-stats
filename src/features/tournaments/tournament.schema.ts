@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { blank, nameField } from "../entities/shared";
+import { blank, logoUrlField, nameField } from "../entities/shared";
 import { structureSchema } from "./structure/structure.schema";
 
 const text = (max: number) =>
@@ -44,6 +44,7 @@ const base = z.object({
   endDate: z.iso.date({ error: "Enter an end date." }),
   maxTeams: int(2, 256),
   rosterLimit: int(1, 60),
+  logoUrl: logoUrlField,
 });
 
 const datesOk = (v: { startDate: string; endDate: string }) =>
@@ -79,6 +80,7 @@ const readCommon = (fd: FormData) => ({
   endDate: fd.get("endDate"),
   maxTeams: fd.get("maxTeams"),
   rosterLimit: fd.get("rosterLimit"),
+  logoUrl: fd.get("logoUrl"),
 });
 export const readCreateTournamentForm = (fd: FormData) => ({
   leagueId: fd.get("leagueId"),
@@ -108,6 +110,7 @@ export const CreateTournamentWithStructureSchema = z
     endDate: z.string(),
     maxTeams: optionalNumber,
     rosterLimit: optionalNumber,
+    logoUrl: logoUrlField,
   })
   .and(structureSchema);
 

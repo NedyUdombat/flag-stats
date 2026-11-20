@@ -17,12 +17,21 @@ export const TOURNAMENT_STATUS_LABELS: Record<TournamentStatus, string> = {
 };
 
 export const TOURNAMENT_LIST_STATUSES = [
-  "all",
+  // "all",
+  // "deleted",
   ...TOURNAMENT_STATUSES,
-  "deleted",
 ] as const;
 
 export type TournamentListStatus = (typeof TOURNAMENT_LIST_STATUSES)[number];
+
+export const TOURNAMENT_LIST_STATUS_LABELS: Record<
+  TournamentListStatus,
+  string
+> = {
+  // all: "All",
+  // deleted: "Deleted",
+  ...TOURNAMENT_STATUS_LABELS,
+};
 
 export const isStarted = (s: TournamentStatus) =>
   s === "in_progress" || s === "completed" || s === "cancelled";

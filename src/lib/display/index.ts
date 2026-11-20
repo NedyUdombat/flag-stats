@@ -24,13 +24,3 @@ export function initials(name: string | null, email?: string | null) {
 
   return source.slice(0, 2).toUpperCase();
 }
-
-const _tints = [
-  "from-amber-300/70 to-stone-900",
-  "from-yellow-500/70 to-black",
-  "from-cyan-200/80 to-slate-700",
-  "from-blue-400/80 to-slate-900",
-  "from-rose-400/80 to-stone-900",
-  "from-blue-300/80 to-orange-950",
-  "from-yellow-300/80 to-black",
-];
