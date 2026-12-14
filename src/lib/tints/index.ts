@@ -1,4 +1,9 @@
-import { ATHLETE_TINTS, LEAGUE_TINTS, TEAMS_TINTS } from "./tints";
+import {
+  ATHLETE_TINTS,
+  LEAGUE_TINTS,
+  TEAMS_TINTS,
+  TOURNAMENT_TINTS,
+} from "./tints";
 
 export function getAthleteTint(seed: string): string {
   let hash = 0;
@@ -25,4 +30,13 @@ export function getTeamTint(seed: string): string {
   }
   const index = Math.abs(hash) % TEAMS_TINTS.length;
   return TEAMS_TINTS[index];
+}
+
+export function getTournamentTint(seed: string): string {
+  let hash = 0;
+  for (let i = 0; i < seed.length; i++) {
+    hash = seed.charCodeAt(i) + ((hash << 5) - hash);
+  }
+  const index = Math.abs(hash) % TOURNAMENT_TINTS.length;
+  return TOURNAMENT_TINTS[index];
 }

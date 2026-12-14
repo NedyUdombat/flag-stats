@@ -47,8 +47,9 @@ export type Database = {
           entity_id: string;
           entity_type: string;
           id: string;
-          metadata: Json;
+          metadata: NonNullable<Json>;
         };
+        ComputedFields: never;
         Insert: {
           action: string;
           actor_id?: string | null;
@@ -56,7 +57,7 @@ export type Database = {
           entity_id: string;
           entity_type: string;
           id?: string;
-          metadata?: Json;
+          metadata?: NonNullable<Json>;
         };
         Update: {
           action?: string;
@@ -65,7 +66,7 @@ export type Database = {
           entity_id?: string;
           entity_type?: string;
           id?: string;
-          metadata?: Json;
+          metadata?: NonNullable<Json>;
         };
         Relationships: [];
       };
@@ -80,6 +81,7 @@ export type Database = {
           ruled_at: string;
           ruled_by: string;
         };
+        ComputedFields: never;
         Insert: {
           athlete_id: string;
           created_at?: string;
@@ -135,12 +137,13 @@ export type Database = {
           reviewed_at: string | null;
           reviewed_by: string | null;
           revision_number: number;
-          stat_values: Json;
+          stat_values: NonNullable<Json>;
           status: string;
           submitted_at: string | null;
           submitted_by: string | null;
           updated_at: string;
         };
+        ComputedFields: never;
         Insert: {
           athlete_game_stat_id: string;
           created_at?: string;
@@ -151,7 +154,7 @@ export type Database = {
           reviewed_at?: string | null;
           reviewed_by?: string | null;
           revision_number: number;
-          stat_values?: Json;
+          stat_values?: NonNullable<Json>;
           status?: string;
           submitted_at?: string | null;
           submitted_by?: string | null;
@@ -167,7 +170,7 @@ export type Database = {
           reviewed_at?: string | null;
           reviewed_by?: string | null;
           revision_number?: number;
-          stat_values?: Json;
+          stat_values?: NonNullable<Json>;
           status?: string;
           submitted_at?: string | null;
           submitted_by?: string | null;
@@ -236,6 +239,7 @@ export type Database = {
           updated_at: string;
           verification_status: Database["public"]["Enums"]["verification_status"];
         };
+        ComputedFields: never;
         Insert: {
           athlete_id: string;
           catches?: number;
@@ -371,6 +375,7 @@ export type Database = {
           contact_phone: string | null;
           updated_at: string;
         };
+        ComputedFields: never;
         Insert: {
           athlete_id: string;
           contact_email?: string | null;
@@ -409,6 +414,7 @@ export type Database = {
           updated_at: string;
           updated_by: string | null;
         };
+        ComputedFields: never;
         Insert: {
           athlete_id: string;
           contact_email?: string | null;
@@ -473,7 +479,7 @@ export type Database = {
           profile_user_id: string | null;
           secondary_positions: string[];
           slug: string;
-          social_links: Json;
+          social_links: NonNullable<Json>;
           started_playing_year: number | null;
           updated_at: string;
           verified: boolean;
@@ -481,6 +487,7 @@ export type Database = {
           visibility: string;
           weight_kg: number | null;
         };
+        ComputedFields: never;
         Insert: {
           bio?: string | null;
           claimed_at?: string | null;
@@ -504,7 +511,7 @@ export type Database = {
           profile_user_id?: string | null;
           secondary_positions?: string[];
           slug: string;
-          social_links?: Json;
+          social_links?: NonNullable<Json>;
           started_playing_year?: number | null;
           updated_at?: string;
           verified?: boolean;
@@ -535,13 +542,41 @@ export type Database = {
           profile_user_id?: string | null;
           secondary_positions?: string[];
           slug?: string;
-          social_links?: Json;
+          social_links?: NonNullable<Json>;
           started_playing_year?: number | null;
           updated_at?: string;
           verified?: boolean;
           verified_at?: string | null;
           visibility?: string;
           weight_kg?: number | null;
+        };
+        Relationships: [];
+      };
+      external_source_refs: {
+        Row: {
+          created_at: string;
+          entity_id: string;
+          entity_type: string;
+          external_id: string;
+          id: string;
+          source_system: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          entity_id: string;
+          entity_type: string;
+          external_id: string;
+          id?: string;
+          source_system: string;
+        };
+        Update: {
+          created_at?: string;
+          entity_id?: string;
+          entity_type?: string;
+          external_id?: string;
+          id?: string;
+          source_system?: string;
         };
         Relationships: [];
       };
@@ -559,6 +594,7 @@ export type Database = {
           team_id: string;
           updated_at: string;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string;
           fixture_id: string;
@@ -619,6 +655,7 @@ export type Database = {
           submission_id: string;
           team_id: string;
         };
+        ComputedFields: never;
         Insert: {
           athlete_id: string;
           created_at?: string;
@@ -683,6 +720,7 @@ export type Database = {
           submitted_by: string | null;
           updated_at: string;
         };
+        ComputedFields: never;
         Insert: {
           away_unattributed_safeties?: number;
           created_at?: string;
@@ -750,6 +788,7 @@ export type Database = {
           voided_at: string | null;
           voided_by: string | null;
         };
+        ComputedFields: never;
         Insert: {
           attendance?: number | null;
           away_team_id: string;
@@ -842,6 +881,7 @@ export type Database = {
           token_hash: string;
           type: Database["public"]["Enums"]["invitation_type"];
         };
+        ComputedFields: never;
         Insert: {
           accepted_at?: string | null;
           accepted_by?: string | null;
@@ -930,10 +970,11 @@ export type Database = {
           rulebook: string | null;
           short_code: string | null;
           slug: string;
-          social_links: Json;
+          social_links: NonNullable<Json>;
           updated_at: string;
           verified: boolean;
         };
+        ComputedFields: never;
         Insert: {
           claimed_at?: string | null;
           commissioner_name?: string | null;
@@ -954,7 +995,7 @@ export type Database = {
           rulebook?: string | null;
           short_code?: string | null;
           slug: string;
-          social_links?: Json;
+          social_links?: NonNullable<Json>;
           updated_at?: string;
           verified?: boolean;
         };
@@ -978,7 +1019,7 @@ export type Database = {
           rulebook?: string | null;
           short_code?: string | null;
           slug?: string;
-          social_links?: Json;
+          social_links?: NonNullable<Json>;
           updated_at?: string;
           verified?: boolean;
         };
@@ -1019,6 +1060,7 @@ export type Database = {
           updated_at: string;
           verified: boolean;
         };
+        ComputedFields: never;
         Insert: {
           acronym?: string | null;
           affiliation_scope?: string | null;
@@ -1077,6 +1119,7 @@ export type Database = {
           platform_role: Database["public"]["Enums"]["platform_role"];
           updated_at: string;
         };
+        ComputedFields: never;
         Insert: {
           avatar_url?: string | null;
           created_at?: string;
@@ -1103,6 +1146,7 @@ export type Database = {
           key: string;
           window_start: string;
         };
+        ComputedFields: never;
         Insert: {
           hits?: number;
           key: string;
@@ -1123,6 +1167,7 @@ export type Database = {
           sort_order: number;
           under_age: number | null;
         };
+        ComputedFields: never;
         Insert: {
           active?: boolean;
           key: string;
@@ -1147,6 +1192,7 @@ export type Database = {
           players_per_side: number | null;
           sort_order: number;
         };
+        ComputedFields: never;
         Insert: {
           active?: boolean;
           key: string;
@@ -1171,6 +1217,7 @@ export type Database = {
           label: string;
           sort_order: number;
         };
+        ComputedFields: never;
         Insert: {
           active?: boolean;
           allowed_genders: string[];
@@ -1194,6 +1241,7 @@ export type Database = {
           label: string;
           sort_order: number;
         };
+        ComputedFields: never;
         Insert: {
           active?: boolean;
           key: string;
@@ -1216,6 +1264,7 @@ export type Database = {
           label: string;
           sort_order: number;
         };
+        ComputedFields: never;
         Insert: {
           active?: boolean;
           description?: string | null;
@@ -1239,6 +1288,7 @@ export type Database = {
           label: string;
           sort_order: number;
         };
+        ComputedFields: never;
         Insert: {
           active?: boolean;
           key: string;
@@ -1268,6 +1318,7 @@ export type Database = {
           updated_at: string;
           verification_status: Database["public"]["Enums"]["verification_status"];
         };
+        ComputedFields: never;
         Insert: {
           away_score: number;
           created_at?: string;
@@ -1325,6 +1376,7 @@ export type Database = {
           team_id: string;
           updated_at: string;
         };
+        ComputedFields: never;
         Insert: {
           added_by?: string | null;
           athlete_id: string;
@@ -1385,10 +1437,11 @@ export type Database = {
           short_name: string | null;
           slogan: string | null;
           slug: string;
-          social_links: Json;
+          social_links: NonNullable<Json>;
           updated_at: string;
           verified: boolean;
         };
+        ComputedFields: never;
         Insert: {
           accent_color?: string | null;
           bio?: string | null;
@@ -1409,7 +1462,7 @@ export type Database = {
           short_name?: string | null;
           slogan?: string | null;
           slug: string;
-          social_links?: Json;
+          social_links?: NonNullable<Json>;
           updated_at?: string;
           verified?: boolean;
         };
@@ -1433,7 +1486,7 @@ export type Database = {
           short_name?: string | null;
           slogan?: string | null;
           slug?: string;
-          social_links?: Json;
+          social_links?: NonNullable<Json>;
           updated_at?: string;
           verified?: boolean;
         };
@@ -1446,6 +1499,7 @@ export type Database = {
           created_by: string | null;
           tournament_id: string;
         };
+        ComputedFields: never;
         Insert: {
           code: string;
           created_at?: string;
@@ -1482,6 +1536,7 @@ export type Database = {
           tournament_id: string;
           updated_at: string;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string;
           id?: string;
@@ -1542,6 +1597,7 @@ export type Database = {
           tournament_id: string;
           updated_at: string;
         };
+        ComputedFields: never;
         Insert: {
           athlete_id: string;
           created_at?: string;
@@ -1599,6 +1655,7 @@ export type Database = {
           stage_id: string;
           team_id: string;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string;
           group_label?: string | null;
@@ -1632,7 +1689,7 @@ export type Database = {
       };
       tournament_stages: {
         Row: {
-          config: Json;
+          config: NonNullable<Json>;
           created_at: string;
           id: string;
           name: string;
@@ -1641,8 +1698,9 @@ export type Database = {
           tournament_id: string;
           updated_at: string;
         };
+        ComputedFields: never;
         Insert: {
-          config?: Json;
+          config?: NonNullable<Json>;
           created_at?: string;
           id?: string;
           name: string;
@@ -1652,7 +1710,7 @@ export type Database = {
           updated_at?: string;
         };
         Update: {
-          config?: Json;
+          config?: NonNullable<Json>;
           created_at?: string;
           id?: string;
           name?: string;
@@ -1685,12 +1743,13 @@ export type Database = {
           created_by: string | null;
           deleted_at: string | null;
           description: string | null;
-          end_date: string;
+          end_date: string | null;
           format: string;
           gender_category: string;
           id: string;
           is_one_day: boolean | null;
           league_id: string;
+          logo_url: string | null;
           max_teams: number | null;
           name: string;
           points_draw: number;
@@ -1705,18 +1764,20 @@ export type Database = {
           updated_at: string;
           visibility: string;
         };
+        ComputedFields: never;
         Insert: {
           age_group?: string;
           created_at?: string;
           created_by?: string | null;
           deleted_at?: string | null;
           description?: string | null;
-          end_date: string;
+          end_date?: string | null;
           format: string;
           gender_category: string;
           id?: string;
-          is_one_day?: boolean | null;
+          is_one_day?: never;
           league_id: string;
+          logo_url?: string | null;
           max_teams?: number | null;
           name: string;
           points_draw?: number;
@@ -1737,12 +1798,13 @@ export type Database = {
           created_by?: string | null;
           deleted_at?: string | null;
           description?: string | null;
-          end_date?: string;
+          end_date?: string | null;
           format?: string;
           gender_category?: string;
           id?: string;
-          is_one_day?: boolean | null;
+          is_one_day?: never;
           league_id?: string;
+          logo_url?: string | null;
           max_teams?: number | null;
           name?: string;
           points_draw?: number;
@@ -1805,6 +1867,7 @@ export type Database = {
           team_id: string | null;
           user_id: string;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string;
           id?: string;
@@ -1860,6 +1923,7 @@ export type Database = {
           team_id: string | null;
           tournament_id: string | null;
         };
+        ComputedFields: never;
         Relationships: [];
       };
       official_athlete_game_stats: {
@@ -1912,6 +1976,7 @@ export type Database = {
             | Database["public"]["Enums"]["verification_status"]
             | null;
         };
+        ComputedFields: never;
         Relationships: [
           {
             foreignKeyName: "athlete_game_stats_athlete_id_fkey";
@@ -1978,6 +2043,7 @@ export type Database = {
           tournament_id: string | null;
           winner_team_id: string | null;
         };
+        ComputedFields: never;
         Relationships: [
           {
             foreignKeyName: "fixtures_away_team_id_fkey";
@@ -2027,6 +2093,7 @@ export type Database = {
           tournament_id: string | null;
           wins: number | null;
         };
+        ComputedFields: never;
         Relationships: [];
       };
     };
@@ -2067,7 +2134,7 @@ export type Database = {
         Args: { p_athlete_id: string; p_email: string };
         Returns: string;
       };
-      _is_any_admin: { Args: never; Returns: boolean };
+      _is_any_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
       _next_pow2: { Args: { n: number }; Returns: number };
       _normalize_game_stat_values: { Args: { p_values: Json }; Returns: Json };
       _promote_approved_stat_revision: {
@@ -2099,7 +2166,7 @@ export type Database = {
         Args: { p_athlete_id: string; p_team_id: string };
         Returns: undefined;
       };
-      admin_athlete_stats: { Args: never; Returns: Json };
+      admin_athlete_stats: { Args: Record<PropertyKey, never>; Returns: Json };
       admin_list_athletes: {
         Args: {
           p_limit?: number;
@@ -2225,6 +2292,7 @@ export type Database = {
           is_one_day: boolean;
           league_id: string;
           league_name: string;
+          logo_url: string;
           max_teams: number;
           name: string;
           pending_teams: number;
@@ -2367,15 +2435,26 @@ export type Database = {
         };
         Returns: string;
       };
-      create_league: {
-        Args: {
-          p_country?: string;
-          p_name: string;
-          p_region?: string;
-          p_slug: string;
-        };
-        Returns: string;
-      };
+      create_league:
+        | {
+            Args: {
+              p_country?: string;
+              p_name: string;
+              p_region?: string;
+              p_slug: string;
+            };
+            Returns: string;
+          }
+        | {
+            Args: {
+              p_country?: string;
+              p_logo_url?: string;
+              p_name: string;
+              p_region?: string;
+              p_slug: string;
+            };
+            Returns: string;
+          };
       create_league_admin_invitation: {
         Args: {
           p_email: string;
@@ -2463,12 +2542,13 @@ export type Database = {
           p_advance_per_group?: number;
           p_age_group: string;
           p_description?: string;
-          p_end_date: string;
+          p_end_date?: string;
           p_format: string;
           p_gender_category: string;
           p_groups?: number;
           p_league_id: string;
           p_legs?: number;
+          p_logo_url?: string;
           p_max_teams?: number;
           p_name: string;
           p_roster_limit?: number;
@@ -2482,7 +2562,10 @@ export type Database = {
         Returns: string;
       };
       delete_fixture: { Args: { p_fixture_id: string }; Returns: undefined };
-      delete_my_athlete_profile: { Args: never; Returns: undefined };
+      delete_my_athlete_profile: {
+        Args: Record<PropertyKey, never>;
+        Returns: undefined;
+      };
       delete_team_roster: {
         Args: { p_registration_id: string };
         Returns: undefined;
@@ -2589,7 +2672,7 @@ export type Database = {
         Args: { p_athlete_id: string; p_fixture_id: string };
         Returns: boolean;
       };
-      is_platform_admin: { Args: never; Returns: boolean };
+      is_platform_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
       is_valid_social_links: { Args: { p: Json }; Returns: boolean };
       is_valid_team_social_links: { Args: { p: Json }; Returns: boolean };
       league_admins: {
@@ -2627,7 +2710,7 @@ export type Database = {
         }[];
       };
       my_pending_invitations: {
-        Args: never;
+        Args: Record<PropertyKey, never>;
         Returns: {
           expired: boolean;
           expires_at: string;
@@ -2639,7 +2722,7 @@ export type Database = {
         }[];
       };
       my_team_memberships: {
-        Args: never;
+        Args: Record<PropertyKey, never>;
         Returns: {
           athlete_id: string;
           joined_at: string;
@@ -2761,7 +2844,10 @@ export type Database = {
         Args: { p_reason?: string; p_revision_id: string };
         Returns: Json;
       };
-      release_my_athlete_profile: { Args: never; Returns: undefined };
+      release_my_athlete_profile: {
+        Args: Record<PropertyKey, never>;
+        Returns: undefined;
+      };
       remove_league_admin: {
         Args: { p_league_id: string; p_user_id: string };
         Returns: undefined;
@@ -2891,10 +2977,13 @@ export type Database = {
         Args: { p_tournament_id: string; p_visibility: string };
         Returns: undefined;
       };
-      show_limit: { Args: never; Returns: number };
+      show_limit: { Args: Record<PropertyKey, never>; Returns: number };
       show_trgm: { Args: { "": string }; Returns: string[] };
       soft_delete_league: { Args: { p_league_id: string }; Returns: undefined };
-      soft_delete_my_account: { Args: never; Returns: undefined };
+      soft_delete_my_account: {
+        Args: Record<PropertyKey, never>;
+        Returns: undefined;
+      };
       soft_delete_team: { Args: { p_team_id: string }; Returns: undefined };
       soft_delete_tournament: {
         Args: { p_tournament_id: string };

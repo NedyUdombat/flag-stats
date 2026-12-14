@@ -2,29 +2,29 @@ import Link from "next/link";
 import { buttonPrimary } from "@/containers/Account/styles";
 import { fieldClass, labelClass } from "@/containers/Admin/Teams/styles";
 import {
-  TOURNAMENT_LIST_STATUSES,
-  TOURNAMENT_STATUS_LABELS,
-  type TournamentListStatus,
+  FULL_TOURNAMENT_LIST_STATUS_LABELS,
+  FULL_TOURNAMENT_LIST_STATUSES,
+  type FullTournamentListStatus,
   type TournamentStatus,
 } from "@/features/tournaments/tournament.constants";
 
-const label = (s: TournamentListStatus) =>
+const label = (s: FullTournamentListStatus) =>
   s === "all"
     ? "All"
     : s === "deleted"
       ? "Deleted"
-      : TOURNAMENT_STATUS_LABELS[s as TournamentStatus];
+      : FULL_TOURNAMENT_LIST_STATUS_LABELS[s as TournamentStatus];
 
 export function TournamentFilters({
   values,
   showDeleted,
   leagueId,
 }: {
-  values: { q?: string; status: TournamentListStatus };
+  values: { q?: string; status: FullTournamentListStatus };
   showDeleted: boolean;
   leagueId?: string;
 }) {
-  const statuses = TOURNAMENT_LIST_STATUSES.filter(
+  const statuses = FULL_TOURNAMENT_LIST_STATUSES.filter(
     (s) => showDeleted || s !== "deleted",
   );
   const hasFilters = Boolean(values.q) || values.status !== "all";

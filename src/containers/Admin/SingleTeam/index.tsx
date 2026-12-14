@@ -23,33 +23,24 @@ import type {
   OpenTournamentRow,
   TeamRegistrationRow,
 } from "@/features/tournaments/tournament.types";
-import type { TeamTabId } from "./components/team-detail.constants";
-import type { TeamDetail } from "./components/team-detail.types";
+import type { CurrentUser } from "@/types/users/types";
+import { isTeamTab } from "./components/team-detail.constants";
+import type {
+  TeamDetail,
+  TeamDetailSearchParams,
+} from "./components/team-detail.types";
 import { TeamDetailBanners } from "./components/team-detail-banners";
 import { TeamDetailHeader } from "./components/team-detail-header";
 import { TeamDetailTabs } from "./components/team-detail-tabs";
 import { TeamProfilePanel } from "./components/team-profile-panel";
 
-type Props = {
+interface SingleTeamDetailContainerProps {
   team: TeamDetail;
   teamId: string;
-  user: NonNullable<
-    Awaited<
-      ReturnType<typeof import("@/features/users/user.service").getCurrentUser>
-    >
-  >;
-  searchParams: {
-    created?: string;
-    sent?: string;
-    saved?: string;
-    claimed?: string;
-    added?: string;
-  };
-  activeTab: TeamTabId;
-  claimed: boolean;
+  user: CurrentUser;
+  searchParams: TeamDetailSearchParams;
   deleted: boolean;
-  orphaned: boolean;
-};
+}
 
 function UnavailablePanel({
   title,
@@ -70,12 +61,11 @@ export async function SingleTeamDetailContainer({
   teamId,
   user,
   searchParams,
-  activeTab,
-  claimed,
   deleted,
-  orphaned,
-}: Props) {
+}: SingleTeamDetailContainerProps) {
+  const claimed = team.claimed_at !== null;
   const membersEnabled = claimed && !deleted;
+  const activeTab = isTeamTab(searchParams.tab) ? searchParams.tab : "overview";
 
   // Tab-specific data
   let invites: TeamInviteRow[] = [];
@@ -86,6 +76,8 @@ export async function SingleTeamDetailContainer({
   let hasVerifiedResults = false;
   let admins: TeamAdminRow[] = [];
   let adminLoadError = false;
+
+  admins = await listTeamAdmins(teamId);
 
   if (activeTab === "admins") {
     try {
@@ -144,6 +136,7 @@ export async function SingleTeamDetailContainer({
       }
 
       default:
+        admins = await listTeamAdmins(teamId);
         // Overview requires no additional data.
         break;
     }
@@ -152,6 +145,8 @@ export async function SingleTeamDetailContainer({
       <ErrorState description="Couldn't load this team. Refresh the page to try again." />
     );
   }
+
+  const orphaned = claimed && !deleted && admins.length === 0;
 
   return (
     <div className="space-y-8">
@@ -171,7 +166,13 @@ export async function SingleTeamDetailContainer({
 
       {activeTab === "members" &&
         (membersEnabled ? (
-          <MembersPanel teamId={teamId} members={members} invites={invites} />
+          <MembersPanel
+            teamId={teamId}
+            members={members}
+            invites={invites}
+            teamName={team.name}
+            membersEnabled={membersEnabled}
+          />
         ) : (
           <UnavailablePanel
             title="Members"

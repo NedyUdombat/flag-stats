@@ -19,7 +19,7 @@ export function StatusControls({
   );
   if (actions.length === 0) return null;
   return (
-    <div className="flex flex-wrap items-start gap-3">
+    <div className="flex lg:flex-wrap items-start gap-2 w-full">
       {actions.map((a) => (
         <ActionButton
           key={a.to}

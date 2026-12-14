@@ -33,7 +33,7 @@ export default async function NewTournamentPage({
 
   return (
     <div className="space-y-6">
-      <header className="border-b border-zs-line pb-5">
+      <header>
         <nav aria-label="Breadcrumb" className="mb-2 text-sm text-zs-muted">
           <Link href="/admin/tournaments" className="hover:text-zs-ink">
             Tournaments
@@ -43,9 +43,6 @@ export default async function NewTournamentPage({
           </span>
           <span className="text-zs-ink">New</span>
         </nav>
-        <h1 className="font-display text-4xl leading-none font-bold tracking-wide text-zs-ink uppercase">
-          New tournament
-        </h1>
       </header>
 
       {leagues.length === 0 ? (
@@ -61,6 +58,7 @@ export default async function NewTournamentPage({
           options={options}
           leagues={leagues}
           cancelHref="/admin/tournaments"
+          locked={false}
           initial={{
             leagueId: chosen?.id ?? "",
             name: "",
@@ -76,7 +74,7 @@ export default async function NewTournamentPage({
             pointsWin: "3",
             pointsDraw: "1",
             pointsLoss: "0",
-            // whats should be deafults below
+            // whats should be defaults below
             template: "",
             visibility: "private",
             legs: "1",

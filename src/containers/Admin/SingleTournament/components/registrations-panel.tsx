@@ -4,11 +4,16 @@ import { useState } from "react";
 import { Panel } from "@/containers/Account/shared/panel";
 import { buttonPrimary } from "@/containers/Account/styles";
 import { TeamLogo } from "@/containers/Admin/Teams/components/team-logo";
-import type { TeamActionState } from "@/features/teams/team.types";
-import { reviewTournamentRegistrationAction } from "@/features/tournaments/actions/tournament-registration.actions";
+import {
+  adminAddTeamToTournamentAction,
+  reviewTournamentRegistrationAction,
+} from "@/features/tournaments/actions/tournament-registration.actions";
 import type { RegistrationRow } from "@/features/tournaments/tournament.types";
-import { type REG_TONE, RegistrationStatusBadge } from "./components/badges";
-import { ReviewButtons } from "./review-buttons";
+import {
+  type REG_TONE,
+  RegistrationStatusBadge,
+} from "../../Tournaments/components/badges";
+import { ReviewButtons } from "../../Tournaments/review-buttons";
 
 interface Props {
   tournamentId: string;
@@ -18,16 +23,6 @@ interface Props {
   joinCode?: string | null;
   visibility?: string;
   availableTeams?: { id: string; name: string; logoUrl?: string | null }[];
-  onInviteTeam?: (
-    tournamentId: string,
-    teamId: string,
-  ) => Promise<
-    | TeamActionState
-    | {
-        ok: boolean;
-        message: string;
-      }
-  >;
 }
 
 function Row({
@@ -73,11 +68,11 @@ export function RegistrationsPanel({
   joinCode,
   visibility,
   availableTeams = [],
-  onInviteTeam,
 }: Props) {
   const [copied, setCopied] = useState(false);
   const [selectedTeamId, setSelectedTeamId] = useState("");
   const [loading, setLoading] = useState(false);
+  const onInviteTeam = adminAddTeamToTournamentAction.bind(null, tournamentId);
 
   async function handleCopy() {
     if (!joinCode) return;
@@ -88,10 +83,10 @@ export function RegistrationsPanel({
 
   async function handleInvite(e: React.FormEvent) {
     e.preventDefault();
-    if (!selectedTeamId || !onInviteTeam) return;
+    if (!selectedTeamId) return;
     setLoading(true);
     try {
-      await onInviteTeam(tournamentId, selectedTeamId);
+      await onInviteTeam(selectedTeamId);
       setSelectedTeamId("");
     } finally {
       setLoading(false);

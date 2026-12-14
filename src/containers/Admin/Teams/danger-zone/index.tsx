@@ -28,12 +28,14 @@ export function DangerZone({
         title="Restore team"
         description="This team is deleted and hidden from the public."
       >
-        <ActionButton
-          action={restoreTeamAction.bind(null, teamId)}
-          label="Restore team"
-          pendingLabel="Restoring…"
-          variant="secondary"
-        />
+        <div className="inline-flex">
+          <ActionButton
+            action={restoreTeamAction.bind(null, teamId)}
+            label="Restore team"
+            pendingLabel="Restoring…"
+            variant="secondary"
+          />
+        </div>
       </Panel>
     ) : null;
   }
@@ -52,13 +54,15 @@ export function DangerZone({
       title="Delete team"
       description="The team disappears from public pages and pending invitations are revoked. Roster history and results are kept, and a FlagStats admin can restore it."
     >
-      <ActionButton
-        action={softDeleteTeamAction.bind(null, teamId)}
-        label="Delete team"
-        pendingLabel="Deleting…"
-        confirm={`Delete ${teamName}? It will be hidden from the public.`}
-        variant="danger"
-      />
+      <div className="inline-flex">
+        <ActionButton
+          action={softDeleteTeamAction.bind(null, teamId)}
+          label="Delete team"
+          pendingLabel="Deleting…"
+          confirm={`Delete ${teamName}? It will be hidden from the public.`}
+          variant="danger"
+        />
+      </div>
     </Panel>
   );
 }

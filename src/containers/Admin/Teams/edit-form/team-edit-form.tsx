@@ -2,7 +2,6 @@
 
 import { ArrowRightIcon, SaveIcon } from "lucide-react";
 import Link from "next/link";
-
 import { CountrySelect } from "@/components/primitives/country-select";
 import { ImageUpload } from "@/components/primitives/image-upload";
 import { Panel } from "@/containers/Account/shared/panel";
@@ -11,11 +10,8 @@ import {
   buttonSecondary,
   fieldInput,
 } from "@/containers/Account/styles";
-
 import { SOCIAL_LABELS, SOCIAL_PLATFORMS } from "@/features/entities/socials";
-
 import type { TeamActionState } from "@/features/teams/team.types";
-
 import { ColorField } from "../components/color-field";
 import { labelClass } from "../styles";
 import { useTeamEditForm } from "./use-team-edit-form";
@@ -95,8 +91,8 @@ export function TeamEditForm({ action, initial, cancelHref }: Props) {
       >
         <form onSubmit={onSubmit} noValidate className="space-y-5">
           {/* Team identity */}
-          <section className="space-y-3">
-            <div className="grid gap-6 rounded-xl border border-white/6 bg-white/1.5 p-4 sm:p-5 lg:grid-cols-[1.5fr_3.5fr]">
+          <section className="">
+            <div className="grid gap-6 rounded-xl h-fit border border-white/6 bg-white/1.5 p-4 sm:p-5 lg:grid-cols-[1.5fr_3.5fr]">
               {/* Team logo - 40% */}
               <div className="min-w-0">
                 <ImageUpload
@@ -114,7 +110,7 @@ export function TeamEditForm({ action, initial, cancelHref }: Props) {
               </div>
 
               {/* Team details - 60% */}
-              <div className="grid min-w-0 grid-cols-1 gap-x-5 gap-y-4 sm:grid-cols-2">
+              <div className="grid min-w-0 h-fit content-start items-start grid-cols-1 gap-x-5 gap-y-4 sm:grid-cols-2">
                 {input("edit-team-name", "name", "Team name")}
 
                 {input(
@@ -305,7 +301,7 @@ export function TeamEditForm({ action, initial, cancelHref }: Props) {
               <button
                 type="submit"
                 disabled={pending}
-                className={`${buttonPrimary} group flex w-full justify-center gap-2 rounded-sm font-sans text-[14px] font-normal capitalize disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto`}
+                className={`${buttonPrimary} cursor-pointer group flex w-full justify-center gap-2 rounded-sm font-sans text-[14px] font-normal capitalize disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto`}
               >
                 {pending ? (
                   <>

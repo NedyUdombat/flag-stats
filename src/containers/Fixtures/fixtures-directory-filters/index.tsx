@@ -14,7 +14,7 @@ import {
   SelectValue,
 } from "@/components/primitives/select";
 import type { LeagueOption } from "@/features/leagues/league.types";
-import type { TournamentOption } from "@/features/tournaments/tournament.types";
+// import type { TournamentOption } from "@/features/tournaments/tournament.types";
 import { cn } from "@/utils/cn";
 
 interface TeamOption {
@@ -29,7 +29,23 @@ interface FixturesDirectoryFiltersProps {
   teamId?: string;
   date?: string;
   leagues: LeagueOption[];
-  tournaments: TournamentOption[];
+  // tournaments: TournamentOption[];
+  tournaments: {
+    id: string;
+    name: string;
+    format: string;
+    gender_category: string;
+    age_group: string;
+    season: string;
+    start_date: string;
+    end_date: string | null;
+    max_teams: number | null;
+    league_id: string;
+    league: {
+      id: string;
+      name: string;
+    };
+  }[];
   teams: TeamOption[];
   isFiltering?: boolean;
 }

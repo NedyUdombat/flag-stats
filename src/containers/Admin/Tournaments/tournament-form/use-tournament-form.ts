@@ -10,7 +10,7 @@ import {
   initialTournamentActionState,
   type TournamentActionState,
 } from "@/features/tournaments/tournament.types";
-import type { TournamentFormInitial } from ".";
+import type { TournamentFormInitial } from "./types";
 
 const DRAFT_STORAGE_KEY = "flagstats:draft:tournament-form";
 
@@ -59,6 +59,7 @@ export function useTournamentForm({
     startTransition(async () => {
       const res = await action(state, fd);
       setState(res);
+
       if (res.status === "success") {
         localStorage.removeItem(DRAFT_STORAGE_KEY);
       }

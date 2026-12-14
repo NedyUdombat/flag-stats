@@ -43,7 +43,7 @@ export default function StandingsTable({
             <th className="w-12 py-3 px-3 text-center font-medium">W</th>
             <th className="w-12 py-3 px-3 text-center font-medium">D</th>
             <th className="w-12 py-3 px-3 text-center font-medium">L</th>
-            <th className="w-16 py-3 pl-3 pr-4 text-right font-medium">PTS</th>
+            {/* <th className="w-16 py-3 pl-3 pr-4 text-right font-medium">PTS</th> */}
           </tr>
         </thead>
         <tbody className="divide-y divide-white/5 font-sans">
@@ -123,9 +123,9 @@ export default function StandingsTable({
                 <td className="py-3 px-3 text-center font-data text-sm text-slate-300">
                   {row.lost}
                 </td>
-                <td className="py-3 pl-3 pr-4 text-right font-data text-base font-bold text-white">
+                {/* <td className="py-3 pl-3 pr-4 text-right font-data text-base font-bold text-white">
                   {row.points}
-                </td>
+                </td> */}
               </tr>
             );
           })}

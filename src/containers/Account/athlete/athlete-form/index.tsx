@@ -85,7 +85,9 @@ export function AthleteForm({
               This profile may already exist
             </p>
 
-            <p className="break-words text-sm text-zs-ink">{f.state.message}</p>
+            <p className="wrap-break-word text-sm text-zs-ink">
+              {f.state.message}
+            </p>
 
             <button
               type="button"
@@ -104,7 +106,10 @@ export function AthleteForm({
         <Message state={f.state} />
 
         {/* Responsive footer */}
-        <div className="flex min-w-0 flex-col gap-4 border-t border-white/10 pt-5 sm:gap-5">
+        <div className="flex min-w-0 flex-col gap-4 sm:gap-5">
+          <span className="font-data text-[11px] uppercase tracking-[.12em] text-slate-500 ml-auto">
+            Step {f.step + 1} of {STEPS.length}
+          </span>
           {/* Navigation actions */}
           <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex min-w-0 flex-wrap items-center gap-3">
@@ -132,46 +137,41 @@ export function AthleteForm({
                 Cancel
               </Link>
             </div>
+            {/* Primary actions */}
+            <div className="flex min-w-0 flex-col-reverse gap-3 sm:flex-row sm:justify-end border-2">
+              {!f.isLast && (
+                <button
+                  type="button"
+                  onClick={f.next}
+                  className={cn(
+                    mode === "edit" ? buttonSecondary : buttonPrimary,
+                    "flex min-h-11 w-full items-center justify-center gap-2 rounded-sm px-5 font-sans text-sm font-normal capitalize sm:w-auto",
+                  )}
+                >
+                  Next
+                  <ArrowRightIcon className="size-4 shrink-0" aria-hidden />
+                </button>
+              )}
 
-            <span className="font-data text-[11px] uppercase tracking-[.12em] text-slate-500">
-              Step {f.step + 1} of {STEPS.length}
-            </span>
-          </div>
+              {(f.isLast || mode === "edit") && (
+                <button
+                  type="submit"
+                  disabled={f.pending}
+                  className={cn(
+                    buttonPrimary,
+                    "flex min-h-11 w-full items-center justify-center gap-2 rounded-sm px-5 font-sans text-sm font-normal capitalize sm:w-auto",
+                  )}
+                >
+                  <Save className="size-4 shrink-0" aria-hidden />
 
-          {/* Primary actions */}
-          <div className="flex min-w-0 flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-            {!f.isLast && (
-              <button
-                type="button"
-                onClick={f.next}
-                className={cn(
-                  mode === "edit" ? buttonSecondary : buttonPrimary,
-                  "flex min-h-11 w-full items-center justify-center gap-2 rounded-sm px-5 font-sans text-sm font-normal capitalize sm:w-auto",
-                )}
-              >
-                Next
-                <ArrowRightIcon className="size-4 shrink-0" aria-hidden />
-              </button>
-            )}
-
-            {(f.isLast || mode === "edit") && (
-              <button
-                type="submit"
-                disabled={f.pending}
-                className={cn(
-                  buttonPrimary,
-                  "flex min-h-11 w-full items-center justify-center gap-2 rounded-sm px-5 font-sans text-sm font-normal capitalize sm:w-auto",
-                )}
-              >
-                <Save className="size-4 shrink-0" aria-hidden />
-
-                {f.pending
-                  ? "Saving…"
-                  : mode === "create"
-                    ? "Create profile"
-                    : "Save changes"}
-              </button>
-            )}
+                  {f.pending
+                    ? "Saving…"
+                    : mode === "create"
+                      ? "Create profile"
+                      : "Save changes"}
+                </button>
+              )}
+            </div>
           </div>
         </div>
       </form>

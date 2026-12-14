@@ -2,6 +2,7 @@
 
 import { buttonPrimary, buttonSecondary } from "@/containers/Account/styles";
 import type { TeamActionState } from "@/features/teams/team.types";
+import { cn } from "@/utils/cn";
 import { buttonDanger, buttonLink } from "../../styles";
 import { useActionButton } from "./use-action-button";
 
@@ -14,7 +15,7 @@ const variants = {
 
 interface Props {
   action: () => Promise<TeamActionState>;
-  label: string;
+  label: string | React.ReactNode;
   pendingLabel?: string;
   confirm?: string;
   variant?: keyof typeof variants;
@@ -29,12 +30,15 @@ export function ActionButton({
 }: Props) {
   const { pending, error, run } = useActionButton(action, confirm);
   return (
-    <span className="inline-flex flex-col items-end gap-1">
+    <span className="inline-flex w-full flex-col items-end gap-1">
       <button
         type="button"
         onClick={run}
         disabled={pending}
-        className={variants[variant]}
+        className={cn(
+          variants[variant],
+          "rounded-sm font-data font-normal! cursor-pointer capitalize w-full",
+        )}
       >
         {pending ? pendingLabel : label}
       </button>

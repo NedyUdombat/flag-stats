@@ -1,3 +1,5 @@
+import { CircleDashed, DoorOpen, ListTodo } from "lucide-react";
+
 export const TOURNAMENT_STATUSES = [
   "draft",
   "registration_open",
@@ -17,12 +19,38 @@ export const TOURNAMENT_STATUS_LABELS: Record<TournamentStatus, string> = {
 };
 
 export const TOURNAMENT_LIST_STATUSES = [
-  "all",
+  // "all",
+  // "deleted",
   ...TOURNAMENT_STATUSES,
-  "deleted",
 ] as const;
 
 export type TournamentListStatus = (typeof TOURNAMENT_LIST_STATUSES)[number];
+export const FULL_TOURNAMENT_LIST_STATUSES = [
+  "all",
+  "deleted",
+  ...TOURNAMENT_STATUSES,
+] as const;
+
+export type FullTournamentListStatus =
+  (typeof FULL_TOURNAMENT_LIST_STATUSES)[number];
+
+export const TOURNAMENT_LIST_STATUS_LABELS: Record<
+  TournamentListStatus,
+  string
+> = {
+  // all: "All",
+  // deleted: "Deleted",
+  ...TOURNAMENT_STATUS_LABELS,
+};
+
+export const FULL_TOURNAMENT_LIST_STATUS_LABELS: Record<
+  FullTournamentListStatus,
+  string
+> = {
+  all: "All",
+  deleted: "Deleted",
+  ...TOURNAMENT_STATUS_LABELS,
+};
 
 export const isStarted = (s: TournamentStatus) =>
   s === "in_progress" || s === "completed" || s === "cancelled";
@@ -36,50 +64,81 @@ export const REGISTRATION_STATUS_LABELS = {
 
 export interface StatusAction {
   to: TournamentStatus;
-  label: string;
+  label: string | React.ReactNode;
   variant: "primary" | "secondary" | "danger";
   confirm?: string;
 }
 
 export const STATUS_ACTIONS: Record<TournamentStatus, StatusAction[]> = {
   draft: [
-    { to: "registration_open", label: "Open registration", variant: "primary" },
     {
-      to: "cancelled",
-      label: "Cancel tournament",
-      variant: "danger",
-      confirm: "Cancel this tournament?",
+      to: "registration_open",
+      label: (
+        <div className="inline-flex items-center justify-center gap-2 text-sm font-regular">
+          <DoorOpen className="size-4 shrink-0" />
+          Open Registration
+        </div>
+      ),
+      variant: "primary",
     },
+    // {
+    //   to: "cancelled",
+    //   label: "Cancel tournament",
+    //   variant: "danger",
+    //   confirm: "Cancel this tournament?",
+    // },
   ],
   registration_open: [
     {
       to: "in_progress",
-      label: "Start tournament",
+      // label: "Start tournament",
+
+      label: (
+        <div className="inline-flex items-center justify-center gap-2 text-sm font-regular">
+          <DoorOpen className="size-4 shrink-0" />
+          Start tournament
+        </div>
+      ),
       variant: "primary",
       confirm:
         "Start the tournament? Pending requests are closed and rosters lock.",
     },
-    { to: "draft", label: "Back to draft", variant: "secondary" },
     {
-      to: "cancelled",
-      label: "Cancel tournament",
-      variant: "danger",
-      confirm: "Cancel this tournament? Pending requests are rejected.",
+      to: "draft",
+
+      label: (
+        <div className="inline-flex items-center justify-center gap-2 text-sm font-regular">
+          <CircleDashed className="size-4 shrink-0" />
+          Back to draft
+        </div>
+      ),
+      variant: "secondary",
     },
+    // {
+    //   to: "cancelled",
+    //   label: "Cancel tournament",
+    //   variant: "danger",
+    //   confirm: "Cancel this tournament? Pending requests are rejected.",
+    // },
   ],
   in_progress: [
     {
       to: "completed",
-      label: "Mark completed",
+      label: (
+        <div className="inline-flex items-center justify-center gap-2 text-sm font-regular">
+          <ListTodo className="size-4 shrink-0" />
+          Mark completed
+        </div>
+      ),
       variant: "primary",
       confirm: "Mark this tournament as completed?",
     },
-    {
-      to: "cancelled",
-      label: "Cancel tournament",
-      variant: "danger",
-      confirm: "Cancel this tournament?",
-    },
+    // {
+    //   to: "cancelled",
+    //   label: "Cancel tournament",
+    //   variant: "danger",
+    //   confirm: "Cancel this tournament?",
+    // },
   ],
   completed: [],
   cancelled: [],

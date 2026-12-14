@@ -6,7 +6,7 @@ import { listPublicAthletes } from "@/features/athletes/actions/athlete-public.a
 import { getCurrentUser } from "@/features/users/user.service";
 import { canCreateAthlete } from "@/lib/permissions";
 
-export const metadata = { title: "Verified Athletes Directory" };
+export const metadata = { title: "Athletes Directory" };
 
 interface AthletesPageProps {
   searchParams: Promise<{

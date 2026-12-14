@@ -31,7 +31,6 @@ export default async function AdminTeamsPage({
 
   if (!user) return null;
 
-  // const superAdmin = true;
   const superAdmin = isPlatformAdmin(user);
   const canCreate = canCreateTeamShell(user);
 
@@ -44,7 +43,6 @@ export default async function AdminTeamsPage({
 
   const count = async (s: TeamListStatus) => {
     const r = await listAdminTeams({ status: s, pageSize: 1 });
-
     return {
       s,
       value: r.total,
