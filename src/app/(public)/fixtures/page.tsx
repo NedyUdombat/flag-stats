@@ -6,7 +6,7 @@ import { getLeagueFilterOptions } from "@/features/leagues/actions/league-public
 import { getTeamFilterOptions } from "@/features/teams/team-public.service";
 import { getTournamentFilterOptions } from "@/features/tournaments/tournament-public.service";
 
-export const metadata = { title: "Sanctioned Match Fixtures & Calendar" };
+export const metadata = { title: "Match Fixtures & Calendar" };
 
 interface FixturesPageProps {
   searchParams: Promise<{

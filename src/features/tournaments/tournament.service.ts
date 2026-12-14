@@ -293,31 +293,6 @@ export async function createTournamentWithStructure(
 ) {
   const supabase = await createServerClient();
 
-  console.log({
-    i,
-    i2: {
-      p_league_id: i.leagueId,
-      p_name: i.name,
-      // p_slug: slug,
-      p_format: i.format,
-      p_gender_category: i.genderCategory,
-      p_age_group: i.ageGroup,
-      p_season: i.season,
-      p_start_date: i.startDate,
-      p_end_date: i.endDate || null,
-      p_description: i.description,
-      p_max_teams: i.maxTeams,
-      p_roster_limit: i.rosterLimit,
-      p_template: i.template,
-      p_visibility: i.visibility,
-      p_legs: i.legs,
-      p_tiebreakers: i.tiebreakers,
-      p_groups: i.groups ?? undefined,
-      p_advance_per_group: i.advancePerGroup ?? undefined,
-      p_logo_url: i.logoUrl ?? undefined,
-    },
-  });
-
   return withUniqueSlug(supabase, "tournaments", i.name, (slug) =>
     supabase.rpc("create_tournament_with_structure", {
       p_league_id: i.leagueId,
@@ -440,6 +415,66 @@ export async function listTeamTournamentInvitations(teamId: string) {
     .eq("team_id", teamId)
     .eq("status", "invited");
 
+  if (error) throw error;
+  return data ?? [];
+}
+
+/** Competition table rows calculated from verified fixture results. */
+export async function getTournamentStandings(tournamentId: string) {
+  const supabase = await createServerClient();
+  const { data, error } = await supabase
+    .from("tournament_standings")
+    .select(
+      "stage_id, team_id, team_name, group_label, games_played, wins, draws, losses, points_for, points_against, point_differential, standings_points",
+    )
+    .eq("tournament_id", tournamentId);
+  if (error) throw error;
+  return (data ?? []).map((row) => ({
+    stageId: row.stage_id,
+    teamId: row.team_id ?? "",
+    teamName: row.team_name ?? "Unknown team",
+    groupLabel: row.group_label,
+    gamesPlayed: row.games_played ?? 0,
+    wins: row.wins ?? 0,
+    draws: row.draws ?? 0,
+    losses: row.losses ?? 0,
+    pointsFor: row.points_for ?? 0,
+    pointsAgainst: row.points_against ?? 0,
+    pointDifferential: row.point_differential ?? 0,
+    standingsPoints: row.standings_points ?? 0,
+  }));
+}
+
+/** Verified head-to-head results used by configured standings tie-breakers. */
+export async function getTournamentPairResults(tournamentId: string) {
+  const supabase = await createServerClient();
+  const { data, error } = await supabase
+    .from("fixture_team_results")
+    .select("team_id, opponent_id, points_for, points_against, table_points")
+    .eq("tournament_id", tournamentId);
+  if (error) throw error;
+  return (data ?? []).flatMap((row) =>
+    row.team_id && row.opponent_id
+      ? [
+          {
+            teamId: row.team_id,
+            opponentId: row.opponent_id,
+            pointsFor: row.points_for ?? 0,
+            pointsAgainst: row.points_against ?? 0,
+            tablePoints: row.table_points ?? 0,
+          },
+        ]
+      : [],
+  );
+}
+
+/** Structural metadata used to organize the fixture list into stages/rounds. */
+export async function getTournamentFixtureStructure(tournamentId: string) {
+  const supabase = await createServerClient();
+  const { data, error } = await supabase
+    .from("fixtures")
+    .select("id, stage_id, leg, round, match_no")
+    .eq("tournament_id", tournamentId);
   if (error) throw error;
   return data ?? [];
 }

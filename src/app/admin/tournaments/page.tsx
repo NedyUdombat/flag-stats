@@ -35,8 +35,8 @@ export default async function AdminTournamentsPage({
 
   const superAdmin = isPlatformAdmin(user);
   const canCreate = canCreateTournament(user);
-  const status: TournamentListStatus =
-    TOURNAMENT_LIST_STATUSES.find((s) => s === sp.status) ?? "draft";
+  const status: TournamentListStatus | undefined =
+    TOURNAMENT_LIST_STATUSES.find((s) => s === sp.status) ?? undefined;
   const q = sp.q?.trim() || undefined;
   const leagueId = z.uuid().safeParse(sp.league).success
     ? sp.league

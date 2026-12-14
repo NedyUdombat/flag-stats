@@ -55,7 +55,7 @@ export function TournamentProfilePanel({
               label="Structure template"
               value={
                 tournament.template === "league" ||
-                tournament.template === "round_robin"
+                  tournament.template === "round_robin"
                   ? "League (Round Robin)"
                   : tournament.template === "groups_knockout"
                     ? "Groups then knockout"
@@ -73,7 +73,7 @@ export function TournamentProfilePanel({
             />
             <Row
               label="Teams"
-              value={`${approved}/${tournament.max_teams ? ` of ${tournament.max_teams}` : ""}`}
+              value={`${approved} approved${tournament.max_teams ? ` of ${tournament.max_teams}` : ""}`}
             />
             <Row label="Max Teams" value={tournament.max_teams?.toString()} />
             <Row label="No of Groups" value={tournament.groups?.toString()} />

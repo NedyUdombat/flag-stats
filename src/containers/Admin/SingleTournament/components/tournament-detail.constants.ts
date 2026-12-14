@@ -2,6 +2,7 @@ export const TOURNAMENT_TABS = [
   { id: "overview", label: "Overview" },
   { id: "registrations", label: "Registrations" },
   { id: "fixtures", label: "Fixtures" },
+  { id: "standings", label: "Standings" },
   { id: "rosters", label: "Rosters" },
   { id: "settings", label: "Settings" },
 ] as const;

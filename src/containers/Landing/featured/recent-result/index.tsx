@@ -1,21 +1,12 @@
-"use client";
-
 import { ArrowRight, ChevronDown } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
 import { cn } from "@/utils/cn";
 
 export interface MatchResult {
   id: string;
-  homeTeam: {
-    name: string;
-    logoUrl?: string;
-  };
-  awayTeam: {
-    name: string;
-    logoUrl?: string;
-  };
+  homeTeam: { name: string; logoUrl?: string };
+  awayTeam: { name: string; logoUrl?: string };
   homeScore: number;
   awayScore: number;
   date: string;
@@ -27,191 +18,138 @@ export interface LeagueResultsGroup {
   matches: MatchResult[];
 }
 
-const DUMMY_LEAGUE_RESULTS: LeagueResultsGroup[] = [
-  {
-    id: "premier-league",
-    leagueName: "PREMIER LEAGUE",
-    matches: [
-      {
-        id: "m1",
-        homeTeam: { name: "IZED UANIKHEHI" },
-        awayTeam: { name: "SARAH AKAN" },
-        homeScore: 20,
-        awayScore: 34,
-        date: "SEP 20",
-      },
-      {
-        id: "m2",
-        homeTeam: { name: "TIGERS" },
-        awayTeam: { name: "SPARTANS" },
-        homeScore: 40,
-        awayScore: 18,
-        date: "SEP 19",
-      },
-      {
-        id: "m3",
-        homeTeam: { name: "LAGOS GIANTS" },
-        awayTeam: { name: "LAGOS TITANS" },
-        homeScore: 64,
-        awayScore: 88,
-        date: "SEP 19",
-      },
-    ],
-  },
-  {
-    id: "nigerian-league",
-    leagueName: "NIGERIAN LEAGUE",
-    matches: [
-      {
-        id: "m4",
-        homeTeam: { name: "ABUJA WARRIORS" },
-        awayTeam: { name: "IBADAN RAIDERS" },
-        homeScore: 28,
-        awayScore: 24,
-        date: "SEP 18",
-      },
-    ],
-  },
-  {
-    id: "ghanaian-league",
-    leagueName: "GHANAIAN LEAGUE",
-    matches: [],
-  },
-  {
-    id: "south-african-league",
-    leagueName: "SOUTH AFRICAN LEAGUE",
-    matches: [],
-  },
-];
-
 interface RecentResultsProps {
-  groups?: LeagueResultsGroup[];
+  group: LeagueResultsGroup[] | null;
   className?: string;
 }
 
-export function RecentResults({
-  groups = DUMMY_LEAGUE_RESULTS,
-  className,
-}: RecentResultsProps) {
-  const [openLeagueId, setOpenLeagueId] = useState<string | null>(
-    groups[0]?.id ?? null,
-  );
+function formatMatchDate(value: string) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "DATE TBC";
 
-  const toggleLeague = (id: string) => {
-    setOpenLeagueId((prev) => (prev === id ? null : id));
-  };
+  return new Intl.DateTimeFormat("en", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  })
+    .format(date)
+    .toUpperCase();
+}
 
+export function RecentResults({ group, className }: RecentResultsProps) {
   return (
     <div
-      className={cn("rounded-2xl  bg-neutral-covert p-4 shadow-2xl", className)}
+      className={cn("rounded-2xl bg-neutral-covert p-4 shadow-2xl", className)}
     >
-      <div className="mb-6 flex items-center justify-between">
+      <div className="mb-6 flex items-center justify-between gap-3">
         <h2 className="font-display text-2xl font-bold tracking-tight text-white">
-          Recent Results & Scorecards
+          Recent Results &amp; Scorecards
         </h2>
+
         <Link
-          href="/fixtures/results"
-          className="group inline-flex items-center gap-1.5 font-data text-xs font-semibold uppercase tracking-wider text-accent-gold hover:underline"
+          href="/fixtures"
+          className="group inline-flex shrink-0 items-center gap-1.5 font-data text-xs font-semibold uppercase tracking-wider text-accent-gold hover:underline"
         >
-          MATCH-WEEK RESULTS
+          ALL RESULTS
           <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
         </Link>
       </div>
 
-      <div className="space-y-3">
-        {groups.map((group) => {
-          const isOpen = openLeagueId === group.id;
-
-          return (
-            <div
-              key={group.id}
-              className="overflow-hidden rounded-xl border border-white/5 bg-[#121824]"
+      {group?.length ? (
+        <div className="space-y-3">
+          {group.map((league, index) => (
+            <details
+              key={league.id}
+              open={index === 0}
+              className="group overflow-hidden rounded-xl border border-white/5 bg-[#121824]"
             >
-              <button
-                type="button"
-                onClick={() => toggleLeague(group.id)}
-                className="flex w-full items-center justify-between bg-neutral-black px-5 py-4 text-left transition-colors hover:bg-white/2"
-              >
-                <span className="font-data text-xs font-semibold uppercase tracking-widest text-accent-gold">
-                  {group.leagueName}
-                </span>
-                <ChevronDown
-                  className={cn(
-                    "size-4 text-slate-400 transition-transform duration-200",
-                    isOpen && "rotate-180 text-accent-gold",
-                  )}
-                />
-              </button>
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-3 bg-neutral-black px-5 py-4 transition-colors hover:bg-white/2 [&::-webkit-details-marker]:hidden">
+                <div className="min-w-0">
+                  <span className="block truncate font-data text-xs font-semibold uppercase tracking-widest text-accent-gold">
+                    {league.leagueName}
+                  </span>
+                  <span className="mt-1 block font-data text-[10px] uppercase tracking-wider text-slate-500">
+                    {league.matches.length}{" "}
+                    {league.matches.length === 1 ? "MATCH" : "MATCHES"}
+                  </span>
+                </div>
 
-              {isOpen && (
-                <div className="divide-y divide-white/5 border-t border-white/5 bg-[#0b1019]/60">
-                  {group.matches.length > 0 ? (
-                    group.matches.map((match) => (
-                      <div
-                        key={match.id}
-                        className="grid grid-cols-[1fr_auto_1fr] items-center gap-4 px-6 py-5 text-center transition-colors hover:bg-white/2"
-                      >
-                        <div className="flex items-center justify-end gap-3">
-                          <span className="font-sans text-sm font-bold tracking-wide text-white uppercase">
-                            {match.homeTeam.name}
-                          </span>
-                          <div className="relative size-10 shrink-0 overflow-hidden rounded-md border border-white/10 bg-neutral-gray-1 flex items-center justify-center">
-                            {match.homeTeam.logoUrl ? (
-                              <Image
-                                src={match.homeTeam.logoUrl}
-                                alt={match.homeTeam.name}
-                                fill
-                                className="object-cover"
-                              />
-                            ) : (
-                              <span className="font-display text-xs font-bold uppercase text-white">
-                                {match.homeTeam.name.slice(0, 2)}
-                              </span>
-                            )}
-                          </div>
-                        </div>
+                <ChevronDown className="size-4 shrink-0 text-slate-400 transition-transform group-open:rotate-180" />
+              </summary>
 
-                        <div className="min-w-25 px-2">
-                          <div className="font-data text-lg font-bold tracking-widest text-white">
-                            {match.homeScore} &ndash; {match.awayScore}
-                          </div>
-                          <div className="mt-0.5 font-data text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-                            {match.date}
-                          </div>
-                        </div>
+              <div className="divide-y divide-white/5 border-t border-white/5 bg-[#0b1019]/60">
+                {league.matches.length ? (
+                  league.matches.map((match) => (
+                    <div
+                      key={match.id}
+                      className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 px-3 py-5 text-center transition-colors hover:bg-white/2 sm:gap-4 sm:px-6"
+                    >
+                      <div className="flex min-w-0 items-center justify-end gap-2 sm:gap-3">
+                        <span className="truncate font-sans text-xs font-bold tracking-wide text-white uppercase sm:text-sm">
+                          {match.homeTeam.name}
+                        </span>
 
-                        <div className="flex items-center justify-start gap-3">
-                          <div className="relative size-10 shrink-0 overflow-hidden rounded-md border border-white/10 bg-neutral-gray-1 flex items-center justify-center">
-                            {match.awayTeam.logoUrl ? (
-                              <Image
-                                src={match.awayTeam.logoUrl}
-                                alt={match.awayTeam.name}
-                                fill
-                                className="object-cover"
-                              />
-                            ) : (
-                              <span className="font-display text-xs font-bold uppercase text-white">
-                                {match.awayTeam.name.slice(0, 2)}
-                              </span>
-                            )}
-                          </div>
-                          <span className="font-sans text-sm font-bold tracking-wide text-white uppercase">
-                            {match.awayTeam.name}
-                          </span>
+                        <div className="relative flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-md border border-white/10 bg-neutral-gray-1 sm:size-10">
+                          {match.homeTeam.logoUrl ? (
+                            <Image
+                              src={match.homeTeam.logoUrl}
+                              alt={match.homeTeam.name}
+                              fill
+                              className="object-cover"
+                            />
+                          ) : (
+                            <span className="font-display text-xs font-bold uppercase text-white">
+                              {match.homeTeam.name.slice(0, 2)}
+                            </span>
+                          )}
                         </div>
                       </div>
-                    ))
-                  ) : (
-                    <div className="py-6 text-center font-data text-xs text-slate-500 uppercase">
-                      No recent matches recorded
+
+                      <div className="min-w-20 px-1 sm:min-w-25 sm:px-2">
+                        <div className="font-data text-base font-bold tracking-widest text-white sm:text-lg">
+                          {match.homeScore} – {match.awayScore}
+                        </div>
+                        <div className="mt-0.5 font-data text-[9px] font-semibold uppercase tracking-wider text-slate-400 sm:text-[10px]">
+                          {formatMatchDate(match.date)}
+                        </div>
+                      </div>
+
+                      <div className="flex min-w-0 items-center justify-start gap-2 sm:gap-3">
+                        <div className="relative flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-md border border-white/10 bg-neutral-gray-1 sm:size-10">
+                          {match.awayTeam.logoUrl ? (
+                            <Image
+                              src={match.awayTeam.logoUrl}
+                              alt={match.awayTeam.name}
+                              fill
+                              className="object-cover"
+                            />
+                          ) : (
+                            <span className="font-display text-xs font-bold uppercase text-white">
+                              {match.awayTeam.name.slice(0, 2)}
+                            </span>
+                          )}
+                        </div>
+
+                        <span className="truncate font-sans text-xs font-bold tracking-wide text-white uppercase sm:text-sm">
+                          {match.awayTeam.name}
+                        </span>
+                      </div>
                     </div>
-                  )}
-                </div>
-              )}
-            </div>
-          );
-        })}
-      </div>
+                  ))
+                ) : (
+                  <div className="py-8 text-center font-data text-xs uppercase tracking-wider text-slate-500">
+                    No completed results available for this tournament
+                  </div>
+                )}
+              </div>
+            </details>
+          ))}
+        </div>
+      ) : (
+        <div className="rounded-xl border border-white/5 bg-[#121824] py-10 text-center font-data text-xs uppercase tracking-wider text-slate-500">
+          No recent league results available
+        </div>
+      )}
     </div>
   );
 }

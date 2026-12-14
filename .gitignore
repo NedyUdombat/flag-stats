@@ -44,3 +44,11 @@ next-env.d.ts
 
 # sanity
 .sanity
+
+backups/
+*.dump
+/data
+data/
+
+/scripts/
+scrape-playpass.mjs

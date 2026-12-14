@@ -15,7 +15,7 @@ import { cn } from "@/utils/cn";
 interface TournamentFiltersProps {
   values: {
     q?: string;
-    status: TournamentListStatus;
+    status: TournamentListStatus | undefined;
   };
   showStatus: boolean;
 }
@@ -29,11 +29,11 @@ export function TournamentFilters({
   const searchParams = useSearchParams();
 
   const [query, setQuery] = useState(values.q ?? "");
-  const [selectedStatus, setSelectedStatus] = useState<TournamentListStatus>(
+  const [selectedStatus, setSelectedStatus] = useState<TournamentListStatus | undefined>(
     values.status,
   );
 
-  const hasFilters = Boolean(query.trim()) || selectedStatus !== "all";
+  const hasFilters = Boolean(query.trim()) || selectedStatus !== "draft";
 
   // Keep local state in sync with browser navigation.
   useEffect(() => {
@@ -83,7 +83,7 @@ export function TournamentFilters({
       params.delete("q");
     }
 
-    if (status === "all") {
+    if (!status) {
       params.delete("status");
     } else {
       params.set("status", status);

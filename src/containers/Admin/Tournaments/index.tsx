@@ -15,7 +15,7 @@ import { TournamentsTable } from "./tournaments-table";
 
 interface TeamsAdminContainerProps {
   q: string | undefined;
-  status: TournamentListStatus;
+  status: TournamentListStatus | undefined;
   canCreate: boolean;
   superAdmin: boolean;
   result: ListAdminTournamentsResponse;

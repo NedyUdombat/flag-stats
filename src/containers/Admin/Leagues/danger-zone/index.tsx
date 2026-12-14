@@ -22,8 +22,8 @@ export function LeagueDangerZone({
   hasVerifiedResults,
   user,
 }: Props) {
-  if (!deleted) {
-    return !canRestoreLeague(user) ? (
+  if (deleted) {
+    return canRestoreLeague(user) ? (
       <Panel
         title="Restore league"
         description="This league is deleted and hidden from the public."

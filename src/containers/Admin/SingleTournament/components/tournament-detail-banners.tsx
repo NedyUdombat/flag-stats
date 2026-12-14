@@ -1,8 +1,8 @@
 import { CircleCheckIcon, TriangleAlertIcon } from "lucide-react";
 import type { ReactNode } from "react";
-import type { TabId } from "@/app/admin/tournaments/[id]/page";
 import type { TournamentStatus } from "@/features/tournaments/tournament.constants";
 import { cn } from "@/utils/cn";
+import type { TournamentTabId } from "./tournament-detail.constants";
 import type { TournamentDetailSearchParams } from "./tournament-detail.types";
 
 function Banner({
@@ -41,7 +41,7 @@ function Banner({
 type Props = {
   searchParams: TournamentDetailSearchParams;
   status: TournamentStatus;
-  tab: TabId;
+  tab: TournamentTabId;
   pending: number;
 };
 

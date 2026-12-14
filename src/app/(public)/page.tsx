@@ -6,14 +6,28 @@ import { Metrics } from "@/containers/Landing/metrics";
 import { Mission } from "@/containers/Landing/mission";
 import { OnboardingProtocol } from "@/containers/Landing/onboarding-protocol";
 import { FeatureShowcase } from "@/containers/Landing/showcase";
+import {
+  getLandingFeaturedData,
+  getLandingMetrics,
+} from "@/features/landing-page/landing-data.service";
 
-export default function HomePage() {
+export default async function HomePage() {
+  const [featured, metrics] = await Promise.all([
+    getLandingFeaturedData(),
+    getLandingMetrics(),
+  ]);
+
+  console.log({ featured });
   return (
-    <div className="">
+    <div>
       <Hero />
-      <FeaturedContainer />
+      <FeaturedContainer
+        standings={featured.standings}
+        recentResults={featured.recentResults}
+        athletes={featured.featuredAthletes}
+      />
       <FeatureShowcase />
-      <Metrics />
+      <Metrics metrics={metrics} />
       <OnboardingProtocol />
       <Credentials />
       <Mission />

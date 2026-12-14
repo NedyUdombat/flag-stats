@@ -6,7 +6,7 @@ import { listPublicLeagues } from "@/features/leagues/actions/league-public.acti
 import { getCurrentUser } from "@/features/users/user.service";
 import { canCreateAthlete } from "@/lib/permissions";
 
-export const metadata = { title: "Verified Leagues Directory" };
+export const metadata = { title: "Leagues Directory" };
 
 interface LeaguesPageProps {
   searchParams: Promise<{
