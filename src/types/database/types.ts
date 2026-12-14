@@ -559,6 +559,7 @@ export type Database = {
           entity_type: string;
           external_id: string;
           id: string;
+          metadata: NonNullable<Json>;
           source_system: string;
         };
         ComputedFields: never;
@@ -568,6 +569,7 @@ export type Database = {
           entity_type: string;
           external_id: string;
           id?: string;
+          metadata?: NonNullable<Json>;
           source_system: string;
         };
         Update: {
@@ -576,6 +578,7 @@ export type Database = {
           entity_type?: string;
           external_id?: string;
           id?: string;
+          metadata?: NonNullable<Json>;
           source_system?: string;
         };
         Relationships: [];

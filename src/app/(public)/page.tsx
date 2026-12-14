@@ -17,7 +17,6 @@ export default async function HomePage() {
     getLandingMetrics(),
   ]);
 
-  console.log({ featured });
   return (
     <div>
       <Hero />
