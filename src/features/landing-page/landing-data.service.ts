@@ -245,8 +245,8 @@ export async function getLandingFeaturedData() {
           name: fixture.awayTeam.name,
           logoUrl: fixture.awayTeam.logoUrl ?? undefined,
         },
-        homeScore: fixture.score!.home,
-        awayScore: fixture.score!.away,
+        homeScore: fixture.score?.home ?? 0,
+        awayScore: fixture.score?.away ?? 0,
         date: fixture.scheduledAt,
       }));
 

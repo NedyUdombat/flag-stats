@@ -29,9 +29,9 @@ export function TournamentFilters({
   const searchParams = useSearchParams();
 
   const [query, setQuery] = useState(values.q ?? "");
-  const [selectedStatus, setSelectedStatus] = useState<TournamentListStatus | undefined>(
-    values.status,
-  );
+  const [selectedStatus, setSelectedStatus] = useState<
+    TournamentListStatus | undefined
+  >(values.status);
 
   const hasFilters = Boolean(query.trim()) || selectedStatus !== "draft";
 

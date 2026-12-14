@@ -12,7 +12,7 @@ import { cn } from "@/utils/cn";
 import { fmtDay, fmtRange } from "@/utils/date";
 import { TournamentStatusBadge } from "./components/badges";
 
-const td = "border border-zs-line px-4 py-3";
+const _td = "border border-zs-line px-4 py-3";
 
 const headings = ["Tournament", "Category", "Dates", "Teams", "Status"];
 

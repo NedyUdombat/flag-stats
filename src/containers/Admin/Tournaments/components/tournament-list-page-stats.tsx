@@ -4,8 +4,6 @@ import {
   CircleDashed,
   CircleFadingCheck,
   type LucideIcon,
-  Trash2,
-  Trophy,
   UserPlus,
 } from "lucide-react";
 import type { TournamentListStatus } from "@/features/tournaments/tournament.constants";

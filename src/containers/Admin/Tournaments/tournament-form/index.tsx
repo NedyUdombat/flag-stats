@@ -25,7 +25,10 @@ import { PointsStep } from "./tournament-form-steps/points-step";
 import { ScheduleStep } from "./tournament-form-steps/schedule-step";
 import { Field } from "./tournament-form-steps/shared";
 import { StructureStep } from "./tournament-form-steps/structure-step";
-import { TournamentFormTabs } from "./tournament-form-tabs";
+import {
+  TournamentFormTabs,
+  type TournamentStepProp,
+} from "./tournament-form-tabs";
 import type { TournamentFormInitial, TournamentFormProps } from "./types";
 import { useTournamentForm } from "./use-tournament-form";
 
@@ -193,7 +196,7 @@ export function TournamentForm({
           {/* Step navigation */}
           <TournamentFormTabs
             step={navigation.step}
-            steps={navigation.steps}
+            steps={navigation.steps as TournamentStepProp[]}
             goTo={navigation.goTo}
             canGo={navigation.canGo}
           />

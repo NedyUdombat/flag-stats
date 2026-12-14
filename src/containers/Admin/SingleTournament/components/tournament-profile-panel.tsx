@@ -55,7 +55,7 @@ export function TournamentProfilePanel({
               label="Structure template"
               value={
                 tournament.template === "league" ||
-                  tournament.template === "round_robin"
+                tournament.template === "round_robin"
                   ? "League (Round Robin)"
                   : tournament.template === "groups_knockout"
                     ? "Groups then knockout"

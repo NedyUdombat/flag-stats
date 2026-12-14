@@ -25,6 +25,14 @@ export const TOURNAMENT_LIST_STATUSES = [
 ] as const;
 
 export type TournamentListStatus = (typeof TOURNAMENT_LIST_STATUSES)[number];
+export const FULL_TOURNAMENT_LIST_STATUSES = [
+  "all",
+  "deleted",
+  ...TOURNAMENT_STATUSES,
+] as const;
+
+export type FullTournamentListStatus =
+  (typeof FULL_TOURNAMENT_LIST_STATUSES)[number];
 
 export const TOURNAMENT_LIST_STATUS_LABELS: Record<
   TournamentListStatus,
@@ -32,6 +40,15 @@ export const TOURNAMENT_LIST_STATUS_LABELS: Record<
 > = {
   // all: "All",
   // deleted: "Deleted",
+  ...TOURNAMENT_STATUS_LABELS,
+};
+
+export const FULL_TOURNAMENT_LIST_STATUS_LABELS: Record<
+  FullTournamentListStatus,
+  string
+> = {
+  all: "All",
+  deleted: "Deleted",
   ...TOURNAMENT_STATUS_LABELS,
 };
 

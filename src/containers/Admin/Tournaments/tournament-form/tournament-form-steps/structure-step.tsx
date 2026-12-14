@@ -22,7 +22,6 @@ export function StructureStep({
 }: Props) {
   return (
     <div className="space-y-6">
-
       <FormGrid columns={2}>
         <Field id="t-template" label="Structure template">
           <select

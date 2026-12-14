@@ -11,7 +11,7 @@ import type { TeamRosterRow } from "@/features/rosters/roster.types";
 import { requestTournamentRegistrationAction } from "@/features/tournaments/actions/tournament-registration.actions";
 import type { TournamentStatus } from "@/features/tournaments/tournament.constants";
 import type { OpenTournamentRow } from "@/features/tournaments/tournament.types";
-import { fmtDay, fmtRange } from "@/utils/date";
+import { fmtDate, fmtDay, fmtRange } from "@/utils/date";
 
 interface Props {
   teamId: string;
@@ -149,7 +149,10 @@ export function TeamRostersPanel({ teamId, teamName, rosters, open }: Props) {
                       .join(" · ")}
                   </p>
                   <p className="font-data text-xs text-zs-muted">
-                    {t.season} · {fmtRange(t.start_date, t.end_date)}
+                    {t.season} ·
+                    {t.end_date
+                      ? fmtRange(t.start_date, t.end_date)
+                      : fmtDate(t.start_date)}
                   </p>
                 </div>
                 <ActionButton

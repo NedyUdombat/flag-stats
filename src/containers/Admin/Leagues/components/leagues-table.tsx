@@ -4,7 +4,6 @@ import {
   AvatarFallback,
   AvatarImage,
 } from "@/components/primitives/avatar";
-import { TeamLogo } from "@/containers/Admin/Teams/components/team-logo";
 import type { AdminLeagueRow } from "@/features/leagues/league.types";
 import { initials } from "@/lib/display";
 import { getLeagueTint } from "@/lib/tints";

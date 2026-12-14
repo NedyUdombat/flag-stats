@@ -10,7 +10,7 @@ import type {
   OpenTournamentRow,
   TeamRegistrationRow,
 } from "@/features/tournaments/tournament.types";
-import { fmtRange } from "@/utils/date";
+import { fmtDate, fmtRange } from "@/utils/date";
 import {
   type REG_TONE,
   RegistrationStatusBadge,
@@ -102,7 +102,10 @@ export function TeamTournamentsPanel({ teamId, open, registrations }: Props) {
                       .join(" · ")}
                   </p>
                   <p className="font-data text-xs text-zs-muted">
-                    {t.season} · {fmtRange(t.start_date, t.end_date)}
+                    {t.season} ·{" "}
+                    {t.end_date
+                      ? fmtRange(t.start_date, t.end_date)
+                      : fmtDate(t.start_date)}
                   </p>
                 </div>
                 <ActionButton

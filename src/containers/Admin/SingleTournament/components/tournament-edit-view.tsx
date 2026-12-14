@@ -1,10 +1,13 @@
 import Link from "next/link";
-import { TournamentForm } from "../../Tournaments/tournament-form";
 import { updateTournamentAction } from "@/features/tournaments/actions/tournament-manage.actions";
-import { isStarted, type TournamentStatus } from "@/features/tournaments/tournament.constants";
+import {
+  isStarted,
+  type TournamentStatus,
+} from "@/features/tournaments/tournament.constants";
+import type { TournamentOptions } from "@/features/tournaments/tournament.types";
 import { isPlatformAdmin } from "@/lib/permissions/scope";
 import type { CurrentUser } from "@/types/users/types";
-import type { TournamentOptions } from "@/features/tournaments/tournament.types";
+import { TournamentForm } from "../../Tournaments/tournament-form";
 import type { TournamentDetail } from "./tournament-detail.types";
 
 interface Props {
@@ -21,13 +24,26 @@ export function TournamentEditView({ tournament, user, options }: Props) {
     <div className="space-y-6">
       <header className="border-b border-zs-line pb-5">
         <nav aria-label="Breadcrumb" className="mb-2 text-sm text-zs-muted">
-          <Link href="/admin/tournaments" className="hover:text-zs-ink">Tournaments</Link>
-          <span className="mx-2" aria-hidden>/</span>
-          <Link href={`/admin/tournaments/${tournamentId}`} className="hover:text-zs-ink">{tournament.name}</Link>
-          <span className="mx-2" aria-hidden>/</span>
+          <Link href="/admin/tournaments" className="hover:text-zs-ink">
+            Tournaments
+          </Link>
+          <span className="mx-2" aria-hidden>
+            /
+          </span>
+          <Link
+            href={`/admin/tournaments/${tournamentId}`}
+            className="hover:text-zs-ink"
+          >
+            {tournament.name}
+          </Link>
+          <span className="mx-2" aria-hidden>
+            /
+          </span>
           <span className="text-zs-ink">Edit</span>
         </nav>
-        <h1 className="font-display text-4xl leading-none font-bold tracking-wide text-zs-ink uppercase">Edit tournament</h1>
+        <h1 className="font-display text-4xl leading-none font-bold tracking-wide text-zs-ink uppercase">
+          Edit tournament
+        </h1>
       </header>
       <TournamentForm
         mode="edit"

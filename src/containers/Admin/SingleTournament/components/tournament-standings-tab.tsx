@@ -14,7 +14,7 @@ type Stage = {
   stage_type: string;
   sequence_order: number;
 };
-type BracketMatch = AdminFixtureRow & {
+export type BracketMatch = AdminFixtureRow & {
   stage_id: string | null;
   round: number | null;
   match_no: number | null;

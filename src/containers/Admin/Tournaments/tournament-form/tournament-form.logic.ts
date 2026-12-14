@@ -15,9 +15,7 @@ export type TournamentStep = (typeof STEPS)[number]["key"];
 
 export function useTournamentFormSteps(mode: "create" | "edit") {
   const visibleSteps =
-    mode === "edit"
-      ? STEPS
-      : STEPS.filter((step) => step.key !== "points");
+    mode === "edit" ? STEPS : STEPS.filter((step) => step.key !== "points");
 
   const [step, setStep] = useState(0);
   const [maxVisited, setMaxVisited] = useState(0);

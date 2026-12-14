@@ -30,7 +30,10 @@ import { TournamentFixturesTab } from "./components/tournament-fixtures-tab";
 import { TournamentProfilePanel } from "./components/tournament-profile-panel";
 import { TournamentRegistrationTab } from "./components/tournament-reg-tab";
 import { TournamentSettingsTab } from "./components/tournament-settings-tab";
-import { TournamentStandingsTab } from "./components/tournament-standings-tab";
+import {
+  type BracketMatch,
+  TournamentStandingsTab,
+} from "./components/tournament-standings-tab";
 
 interface Props {
   tournament: TournamentDetail;
@@ -219,7 +222,7 @@ export async function SingleTournamentDetailContainer({
           template={tournament.template}
           stages={stages}
           standings={standings}
-          bracketMatches={bracketMatches}
+          bracketMatches={bracketMatches as BracketMatch[]}
           pairs={pairResults}
           tiebreakers={(tournament.tiebreakers ?? []) as Tiebreaker[]}
         />

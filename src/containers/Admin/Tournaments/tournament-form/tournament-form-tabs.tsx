@@ -4,12 +4,14 @@ import { Check } from "lucide-react";
 import { cn } from "@/utils/cn";
 import type { TournamentStep } from "./tournament-form.logic";
 
+export interface TournamentStepProp {
+  key: TournamentStep;
+  label: string;
+}
+
 interface Props {
   step: number;
-  steps: {
-    key: TournamentStep;
-    label: string;
-  }[];
+  steps: TournamentStepProp[];
   goTo: (index: number) => void;
   canGo: (index: number) => boolean;
 }

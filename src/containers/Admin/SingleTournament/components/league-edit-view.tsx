@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { updateLeagueAction } from "@/features/leagues/actions/league-manage.actions";
 import { LeagueEditForm } from "../../Leagues/edit-form/league-edit-form";
-import type { LeagueDetail } from "./tournament-detail.types";
+import type { LeagueDetail } from "../../SingleLeague/components/league-detail.types";
 
 interface LeagueEditViewProps {
   league: LeagueDetail;

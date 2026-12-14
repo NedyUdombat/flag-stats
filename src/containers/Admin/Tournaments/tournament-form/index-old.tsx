@@ -2,7 +2,6 @@
 
 import { CheckCheck, PlusIcon } from "lucide-react";
 import Link from "next/link";
-import type { ReactNode } from "react";
 
 import { Panel } from "@/containers/Account/shared/panel";
 import {
@@ -16,12 +15,7 @@ import {
   TIEBREAKERS,
   type Tiebreaker,
 } from "@/features/tournaments/structure/structure.constants";
-import type {
-  LeagueOption,
-  RefOption,
-  TournamentActionState,
-  TournamentOptions,
-} from "@/features/tournaments/tournament.types";
+import type { RefOption } from "@/features/tournaments/tournament.types";
 import { cn } from "@/utils/cn";
 import type {
   FieldProps,

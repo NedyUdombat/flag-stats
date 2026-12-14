@@ -128,7 +128,7 @@ export function TournamentStandings({
                       {champion && (
                         <span
                           title="Regular Season Champion"
-                          aria-label="Regular Season Champion"
+                          // aria-label="Regular Season Champion"
                           className="inline-flex items-center text-accent-gold"
                         >
                           <Crown className="h-3.5 w-3.5" />
