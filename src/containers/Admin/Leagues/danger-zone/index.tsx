@@ -22,18 +22,20 @@ export function LeagueDangerZone({
   hasVerifiedResults,
   user,
 }: Props) {
-  if (deleted) {
-    return canRestoreLeague(user) ? (
+  if (!deleted) {
+    return !canRestoreLeague(user) ? (
       <Panel
         title="Restore league"
         description="This league is deleted and hidden from the public."
       >
-        <ActionButton
-          action={restoreLeagueAction.bind(null, leagueId)}
-          label="Restore league"
-          pendingLabel="Restoring…"
-          variant="secondary"
-        />
+        <div className="inline-flex">
+          <ActionButton
+            action={restoreLeagueAction.bind(null, leagueId)}
+            label="Restore league"
+            pendingLabel="Restoring…"
+            variant="primary"
+          />
+        </div>
       </Panel>
     ) : null;
   }
@@ -52,13 +54,15 @@ export function LeagueDangerZone({
       title="Delete league"
       description="The league disappears from public pages and pending invitations are revoked. Results and history are kept, and a FlagStats admin can restore it."
     >
-      <ActionButton
-        action={softDeleteLeagueAction.bind(null, leagueId)}
-        label="Delete league"
-        pendingLabel="Deleting…"
-        confirm={`Delete ${leagueName}? It will be hidden from the public.`}
-        variant="danger"
-      />
+      <div className="inline-flex">
+        <ActionButton
+          action={softDeleteLeagueAction.bind(null, leagueId)}
+          label="Delete league"
+          pendingLabel="Deleting…"
+          confirm={`Delete ${leagueName}? It will be hidden from the public.`}
+          variant="danger"
+        />
+      </div>
     </Panel>
   );
 }

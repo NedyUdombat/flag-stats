@@ -59,6 +59,7 @@ export function useTournamentForm({
     startTransition(async () => {
       const res = await action(state, fd);
       setState(res);
+
       if (res.status === "success") {
         localStorage.removeItem(DRAFT_STORAGE_KEY);
       }

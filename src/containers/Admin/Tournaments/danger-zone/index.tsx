@@ -33,12 +33,14 @@ export function TournamentDangerZone({
         title="Restore tournament"
         description="This tournament is deleted and hidden from the public."
       >
-        <ActionButton
-          action={restoreTournamentAction.bind(null, tournamentId)}
-          label="Restore tournament"
-          pendingLabel="Restoring…"
-          variant="secondary"
-        />
+        <div className="inline-flex">
+          <ActionButton
+            action={restoreTournamentAction.bind(null, tournamentId)}
+            label="Restore tournament"
+            pendingLabel="Restoring…"
+            variant="secondary"
+          />
+        </div>
       </Panel>
     ) : null;
   }
@@ -57,13 +59,15 @@ export function TournamentDangerZone({
       title="Delete tournament"
       description="The tournament disappears from public pages. Results are kept, and a ZediStats admin can restore it."
     >
-      <ActionButton
-        action={softDeleteTournamentAction.bind(null, tournamentId)}
-        label="Delete tournament"
-        pendingLabel="Deleting…"
-        variant="danger"
-        confirm={`Delete ${name}? It will be hidden from the public.`}
-      />
+      <div className="inline-flex">
+        <ActionButton
+          action={softDeleteTournamentAction.bind(null, tournamentId)}
+          label="Delete tournament"
+          pendingLabel="Deleting…"
+          variant="danger"
+          confirm={`Delete ${name}? It will be hidden from the public.`}
+        />
+      </div>
     </Panel>
   );
 }

@@ -56,10 +56,10 @@ export function AdminsPanel({
                 <li
                   key={a.user_id}
                   className="
-            flex min-w-0 items-center justify-between gap-3
-            rounded-md bg-white/1.5
-            px-3 py-3 sm:px-4 sm:py-3.5
-          "
+                    flex min-w-0 items-center justify-between gap-3
+                    rounded-md bg-white/1.5
+                    p-3 sm:px-4 sm:py-3.5
+                  "
                 >
                   {/* Admin identity */}
                   <div className="flex min-w-0 items-center gap-3">
@@ -141,31 +141,66 @@ export function AdminsPanel({
                 <h3 className="mb-2 font-data text-[11px] text-zs-muted uppercase">
                   Pending invitations
                 </h3>
-                <ul className="divide-y divide-zs-line border border-zs-line">
-                  {pending.map((i) => (
-                    <li
-                      key={i.id}
-                      className="flex flex-wrap items-center justify-between gap-3 px-3 py-2.5 text-sm"
-                    >
-                      <span>
-                        <span className="text-zs-ink">{i.email}</span>
-                        <span className="ml-2 font-data text-xs text-zs-muted">
-                          {i.expired
-                            ? "Expired. Invite again to resend."
-                            : `Expires ${fmtDate(i.expires_at)}`}
-                        </span>
-                      </span>
-                      <ActionButton
-                        action={revokeTeamInvitationAction.bind(
-                          null,
-                          teamId,
-                          i.id,
-                        )}
-                        label="Revoke"
-                        pendingLabel="Revoking…"
-                      />
-                    </li>
-                  ))}
+                <ul className="space-y-2">
+                  {pending.map((item) => {
+                    const fallbackTint = getAthleteTint(
+                      item.email || "default",
+                    );
+                    return (
+                      <li
+                        key={item.id}
+                        className="
+                          flex min-w-0 items-center justify-between gap-3
+                          rounded-md bg-white/1.5
+                          p-2 sm:px-3 sm:py-3
+                        "
+                      >
+                        <div className="flex min-w-0 items-center gap-3">
+                          <Avatar className="size-10">
+                            <AvatarImage
+                              src={""}
+                              alt={`${item.email ?? "User"}'s avatar`}
+                              className="size-full object-cover"
+                            />
+                            <AvatarFallback
+                              className={cn(
+                                "grid size-10 place-items-center rounded-sm font-sans text-xs font-bold",
+                                fallbackTint,
+                              )}
+                            >
+                              {initials(item.email)}
+                            </AvatarFallback>
+                          </Avatar>
+
+                          <div className="min-w-0">
+                            <p className="truncate text-sm font-semibold text-zs-ink">
+                              {item.email}
+                            </p>
+
+                            <p className="mt-1 truncate font-data text-[10px] text-zs-muted sm:text-xs">
+                              <span className="font-data text-xs text-zs-muted">
+                                {item.expired
+                                  ? "Expired. Invite again to resend."
+                                  : `Expires ${fmtDate(item.expires_at)}`}
+                              </span>
+                            </p>
+                          </div>
+                        </div>
+                        <div>
+                          <ActionButton
+                            action={revokeTeamInvitationAction.bind(
+                              null,
+                              teamId,
+                              item.id,
+                            )}
+                            label="Revoke"
+                            pendingLabel="Revoking…"
+                            variant="secondary"
+                          />
+                        </div>
+                      </li>
+                    );
+                  })}
                 </ul>
               </div>
             )}

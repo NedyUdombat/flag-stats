@@ -136,7 +136,6 @@ export async function LeagueAdminsPanel({
           </ul>
         )}
       </Panel>
-
       {canInvite && (
         <Panel
           title={claimed ? "Invite an admin" : "Invite the league's admin"}
@@ -167,15 +166,17 @@ export async function LeagueAdminsPanel({
                             : `Expires ${fmtDate(i.expires_at)}`}
                         </span>
                       </span>
-                      <ActionButton
-                        action={revokeLeagueInvitationAction.bind(
-                          null,
-                          leagueId,
-                          i.id,
-                        )}
-                        label="Revoke"
-                        pendingLabel="Revoking…"
-                      />
+                      <div className="shrink-0">
+                        <ActionButton
+                          action={revokeLeagueInvitationAction.bind(
+                            null,
+                            leagueId,
+                            i.id,
+                          )}
+                          label="Revoke"
+                          pendingLabel="Revoking…"
+                        />
+                      </div>
                     </li>
                   ))}
                 </ul>

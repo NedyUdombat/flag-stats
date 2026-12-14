@@ -15,7 +15,7 @@ const variants = {
 
 interface Props {
   action: () => Promise<TeamActionState>;
-  label: string;
+  label: string | React.ReactNode;
   pendingLabel?: string;
   confirm?: string;
   variant?: keyof typeof variants;
@@ -30,14 +30,14 @@ export function ActionButton({
 }: Props) {
   const { pending, error, run } = useActionButton(action, confirm);
   return (
-    <span className="inline-flex flex-col items-end gap-1">
+    <span className="inline-flex w-full flex-col items-end gap-1">
       <button
         type="button"
         onClick={run}
         disabled={pending}
         className={cn(
           variants[variant],
-          "rounded-sm font-data font-normal! cursor-pointer capitalize",
+          "rounded-sm font-data font-normal! cursor-pointer capitalize w-full",
         )}
       >
         {pending ? pendingLabel : label}

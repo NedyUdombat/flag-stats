@@ -3,12 +3,15 @@ import { cn } from "@/utils/cn";
 
 import { LEAGUE_TABS, type LeagueTabId } from "./league-detail.constants";
 
-type Props = {
+type LeagueDetailTabsProps = {
   leagueId: string;
   activeTab: LeagueTabId;
 };
 
-export function LeagueDetailTabs({ leagueId, activeTab }: Props) {
+export function LeagueDetailTabs({
+  leagueId,
+  activeTab,
+}: LeagueDetailTabsProps) {
   return (
     <nav
       aria-label="League sections"

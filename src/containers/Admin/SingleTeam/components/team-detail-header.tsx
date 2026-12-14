@@ -32,7 +32,7 @@ export function TeamDetailHeader({
     <header className="space-y-4 sm:space-y-6">
       <Link
         href="/admin/teams"
-        className="group inline-flex items-center gap-2 font-data text-[10px] font-semibold uppercase tracking-[0.14em] text-zs-muted transition-colors hover:text-accent-gold sm:text-[11px]"
+        className="group inline-flex items-center gap-2 font-sans text-[10px] font-semibold uppercase tracking-[0.14em] text-zs-muted transition-colors hover:text-accent-gold sm:text-[11px]"
       >
         <ArrowLeftIcon className="size-3.5 transition-transform group-hover:-translate-x-1" />
         All teams

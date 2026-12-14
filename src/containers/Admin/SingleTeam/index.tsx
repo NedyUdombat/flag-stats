@@ -77,6 +77,8 @@ export async function SingleTeamDetailContainer({
   let admins: TeamAdminRow[] = [];
   let adminLoadError = false;
 
+  admins = await listTeamAdmins(teamId);
+
   if (activeTab === "admins") {
     try {
       admins = await listTeamAdmins(teamId);

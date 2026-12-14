@@ -293,6 +293,31 @@ export async function createTournamentWithStructure(
 ) {
   const supabase = await createServerClient();
 
+  console.log({
+    i,
+    i2: {
+      p_league_id: i.leagueId,
+      p_name: i.name,
+      // p_slug: slug,
+      p_format: i.format,
+      p_gender_category: i.genderCategory,
+      p_age_group: i.ageGroup,
+      p_season: i.season,
+      p_start_date: i.startDate,
+      p_end_date: i.endDate || null,
+      p_description: i.description,
+      p_max_teams: i.maxTeams,
+      p_roster_limit: i.rosterLimit,
+      p_template: i.template,
+      p_visibility: i.visibility,
+      p_legs: i.legs,
+      p_tiebreakers: i.tiebreakers,
+      p_groups: i.groups ?? undefined,
+      p_advance_per_group: i.advancePerGroup ?? undefined,
+      p_logo_url: i.logoUrl ?? undefined,
+    },
+  });
+
   return withUniqueSlug(supabase, "tournaments", i.name, (slug) =>
     supabase.rpc("create_tournament_with_structure", {
       p_league_id: i.leagueId,
@@ -303,7 +328,7 @@ export async function createTournamentWithStructure(
       p_age_group: i.ageGroup,
       p_season: i.season,
       p_start_date: i.startDate,
-      p_end_date: i.endDate ?? null,
+      p_end_date: i.endDate || undefined,
       p_description: i.description,
       p_max_teams: i.maxTeams,
       p_roster_limit: i.rosterLimit,

@@ -90,15 +90,18 @@ export function MembersPanel({ teamId, members, invites, teamName }: Props) {
                     </p>
                   </div>
 
-                  <ActionButton
-                    action={revokeTeamInvitationAction.bind(
-                      null,
-                      teamId,
-                      invite.id,
-                    )}
-                    label="Revoke"
-                    pendingLabel="Revoking…"
-                  />
+                  <div>
+                    <ActionButton
+                      action={revokeTeamInvitationAction.bind(
+                        null,
+                        teamId,
+                        invite.id,
+                      )}
+                      label="Revoke"
+                      pendingLabel="Revoking…"
+                      variant="secondary"
+                    />
+                  </div>
                 </li>
               ))}
             </ul>

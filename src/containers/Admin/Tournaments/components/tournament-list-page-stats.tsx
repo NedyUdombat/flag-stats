@@ -100,7 +100,7 @@ export function TournamentListPageStats({
       {/* Tablet and desktop: Full statistic cards */}
       <div
         className="
-        hidden grid-cols-2 gap-3
+        hidden grid-cols-3 gap-3
         sm:grid xl:grid-cols-5
       "
       >

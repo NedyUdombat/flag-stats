@@ -50,21 +50,25 @@ export async function LeagueSettingsTab({
                 ? "This league is verified."
                 : "This league is not verified."}
             </p>
-            <ActionButton
-              action={setLeagueVerifiedAction.bind(
-                null,
-                leagueId,
-                !league.verified,
-              )}
-              label={league.verified ? "Remove verification" : "Verify league"}
-              pendingLabel="Saving…"
-              variant={league.verified ? "danger" : "secondary"}
-              confirm={
-                league.verified
-                  ? "Remove verification from this league?"
-                  : undefined
-              }
-            />
+            <div>
+              <ActionButton
+                action={setLeagueVerifiedAction.bind(
+                  null,
+                  leagueId,
+                  !league.verified,
+                )}
+                label={
+                  league.verified ? "Remove verification" : "Verify league"
+                }
+                pendingLabel="Saving…"
+                variant={league.verified ? "danger" : "secondary"}
+                confirm={
+                  league.verified
+                    ? "Remove verification from this league?"
+                    : undefined
+                }
+              />
+            </div>
           </div>
         </Panel>
       )}
@@ -76,9 +80,7 @@ export async function LeagueSettingsTab({
           <OrganizationLink
             options={orgOptions}
             current={league.organization_id}
-            action={(organizationId) =>
-              setLeagueOrganizationAction(leagueId, organizationId)
-            }
+            action={setLeagueOrganizationAction.bind(null, leagueId)}
           />
         </Panel>
       )}

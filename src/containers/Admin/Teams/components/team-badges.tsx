@@ -26,9 +26,9 @@ export function TeamStatusBadges({
   deleted,
   orphaned,
 }: {
-  claimed: boolean;
+  claimed?: boolean;
   deleted: boolean;
-  orphaned: boolean;
+  orphaned?: boolean;
 }) {
   return (
     <span className="inline-flex flex-wrap gap-1.5">
