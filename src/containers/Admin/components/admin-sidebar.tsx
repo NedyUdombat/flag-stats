@@ -5,15 +5,17 @@ import { useEffect, useState } from "react";
 import { BrandText } from "@/components/brand-text";
 import { SignOutButton } from "@/components/logout-button";
 import { UserMenu } from "@/components/user-menu";
+import type { Workspace } from "@/features/workspaces/workspace.types";
 import type { CurrentUser } from "@/types/users/types";
 import { AdminSidebarNav, type RenderedNavItem } from "./admin-sidebar-nav";
 
 interface AdminSidebarProps {
   items: RenderedNavItem[];
   user: CurrentUser;
+  workspaces: Workspace[];
 }
 
-export function AdminSidebar({ items, user }: AdminSidebarProps) {
+export function AdminSidebar({ items, user, workspaces }: AdminSidebarProps) {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -35,7 +37,7 @@ export function AdminSidebar({ items, user }: AdminSidebarProps) {
           <BrandText showProBadge href="/admin" />
         </div>
         <div className="flex-1 overflow-y-auto px-3 py-5">
-          <AdminSidebarNav items={items} />
+          <AdminSidebarNav items={items} workspaces={workspaces} />
         </div>
         <div className="border-t border-zs-line p-2 h-14">
           <SignOutButton />
@@ -94,6 +96,7 @@ export function AdminSidebar({ items, user }: AdminSidebarProps) {
             <div className="flex-1 overflow-y-auto px-3 py-5">
               <AdminSidebarNav
                 items={items}
+                workspaces={workspaces}
                 onNavigate={() => setOpen(false)}
               />
             </div>

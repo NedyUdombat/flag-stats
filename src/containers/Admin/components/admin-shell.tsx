@@ -1,7 +1,9 @@
 import { ExternalLinkIcon } from "lucide-react";
 import Link from "next/link";
+import { WorkspaceSelector } from "@/components/admin/workspace-selector";
 import { dataFont, displayFont } from "@/components/fonts";
 import { UserMenu } from "@/components/user-menu";
+import type { Workspace } from "@/features/workspaces/workspace.types";
 import { roleLabel } from "@/lib/display";
 import type { CurrentUser } from "@/types/users/types";
 import { cn } from "@/utils/cn";
@@ -12,9 +14,10 @@ import type { RenderedNavItem } from "./admin-sidebar-nav";
 interface AdminShellProps {
   user: CurrentUser;
   children: React.ReactNode;
+  workspaces: Workspace[];
 }
 
-export function AdminShell({ user, children }: AdminShellProps) {
+export function AdminShell({ user, children, workspaces }: AdminShellProps) {
   const items: RenderedNavItem[] = ADMIN_NAV_ITEMS.filter((item) =>
     item.show(user),
   ).map(({ href, label, icon: Icon }) => ({
@@ -35,10 +38,13 @@ export function AdminShell({ user, children }: AdminShellProps) {
         "min-h-dvh bg-[#0a0d13] text-zs-ink lg:flex",
       )}
     >
-      <AdminSidebar items={items} user={user} />
+      <AdminSidebar items={items} user={user} workspaces={workspaces} />
 
       <div className="relative min-w-0 flex-1 lg:ml-64">
-        <header className="fixed top-0 right-0 z-40 hidden h-16 items-center justify-end bg-black/20 px-6 backdrop-blur-2xl lg:flex lg:left-64 xl:px-8">
+        <header className="fixed top-0 right-0 z-40 hidden h-16 items-center justify-between bg-black/20 px-6 backdrop-blur-2xl lg:flex lg:left-64 xl:px-8">
+          <div className="w-[min(22rem,35vw)]">
+            <WorkspaceSelector workspaces={workspaces} userId={user.id} />
+          </div>
           <div className="flex items-center gap-4">
             <Link
               href="/"
@@ -78,7 +84,12 @@ export function AdminShell({ user, children }: AdminShellProps) {
         </header>
 
         <main className="relative min-w-0 px-4 pb-6 pt-6 sm:px-6 sm:pb-7 sm:pt-7 lg:h-dvh lg:overflow-y-auto lg:px-8 lg:pb-9 lg:pt-24 xl:px-10 bg-[#0a0d13]">
-          <div className="mx-auto w-full max-w-[1600px]">{children}</div>
+          <div className="mx-auto w-full max-w-[1600px] space-y-5">
+            <div className="lg:hidden">
+              <WorkspaceSelector workspaces={workspaces} userId={user.id} />
+            </div>
+            {children}
+          </div>
         </main>
       </div>
     </div>

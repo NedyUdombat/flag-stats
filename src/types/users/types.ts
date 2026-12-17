@@ -27,5 +27,7 @@ export interface CurrentUser {
   avatarUrl: string | null;
   platformRole: PlatformRole;
   roles: UserRoleGrant[];
+  /** League IDs accessible through direct league grants or organisation inheritance. */
+  inheritedLeagueIds?: string[];
   createdAt: string | null;
 }

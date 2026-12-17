@@ -2375,6 +2375,10 @@ export type Database = {
         Returns: boolean;
       };
       can_manage_league: { Args: { _league_id: string }; Returns: boolean };
+      can_manage_organization: {
+        Args: { _organization_id: string };
+        Returns: boolean;
+      };
       can_manage_team: { Args: { _team_id: string }; Returns: boolean };
       can_manage_tournament: {
         Args: { _tournament_id: string };
@@ -2438,26 +2442,16 @@ export type Database = {
         };
         Returns: string;
       };
-      create_league:
-        | {
-            Args: {
-              p_country?: string;
-              p_name: string;
-              p_region?: string;
-              p_slug: string;
-            };
-            Returns: string;
-          }
-        | {
-            Args: {
-              p_country?: string;
-              p_logo_url?: string;
-              p_name: string;
-              p_region?: string;
-              p_slug: string;
-            };
-            Returns: string;
-          };
+      create_league: {
+        Args: {
+          p_country?: string;
+          p_logo_url?: string;
+          p_name: string;
+          p_region?: string;
+          p_slug: string;
+        };
+        Returns: string;
+      };
       create_league_admin_invitation: {
         Args: {
           p_email: string;
@@ -3244,6 +3238,58 @@ export type Database = {
       withdraw_tournament_registration: {
         Args: { p_registration_id: string };
         Returns: undefined;
+      };
+      workspace_dashboard_counts: {
+        Args: { p_workspace_id: string; p_workspace_type: string };
+        Returns: {
+          active_athletes: number;
+          active_tournaments: number;
+          approved_results: number;
+          leagues_count: number;
+          pending_results: number;
+          registered_teams: number;
+          tournament_entries: number;
+          upcoming_fixtures: number;
+        }[];
+      };
+      workspace_dashboard_fixtures: {
+        Args: {
+          p_limit?: number;
+          p_mode?: string;
+          p_workspace_id: string;
+          p_workspace_type: string;
+        };
+        Returns: {
+          away_score: number;
+          away_team_name: string;
+          fixture_status: string;
+          has_open_dispute: boolean;
+          home_score: number;
+          home_team_name: string;
+          id: string;
+          league_name: string;
+          pitch: string;
+          result_status: string;
+          scheduled_at: string;
+          tournament_id: string;
+          tournament_name: string;
+          venue: string;
+        }[];
+      };
+      workspace_recent_activity: {
+        Args: {
+          p_limit?: number;
+          p_workspace_id: string;
+          p_workspace_type: string;
+        };
+        Returns: {
+          action: string;
+          actor_name: string;
+          created_at: string;
+          entity_id: string;
+          entity_type: string;
+          id: string;
+        }[];
       };
     };
     Enums: {

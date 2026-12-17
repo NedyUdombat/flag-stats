@@ -3,7 +3,9 @@ import { canManageLeague } from "./leagues";
 import { hasRole, isPlatformAdmin } from "./scope";
 
 export const canCreateTournament = (user: CurrentUser | null) =>
-  isPlatformAdmin(user) || hasRole(user, "league_admin");
+  isPlatformAdmin(user) ||
+  hasRole(user, "league_admin") ||
+  Boolean(user?.inheritedLeagueIds?.length);
 export const canManageTournament = (
   user: CurrentUser | null,
   leagueId: string,

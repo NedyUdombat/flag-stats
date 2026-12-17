@@ -1,6 +1,7 @@
 export const FIXTURE_STATUS_LABELS = {
   scheduled: "Scheduled",
   in_progress: "In progress",
+  postponed: "Postponed",
   completed: "Completed",
   cancelled: "Cancelled",
 } as const;
@@ -10,6 +11,7 @@ export const FIXTURE_LIST_FILTERS = [
   "all",
   "scheduled",
   "in_progress",
+  "postponed",
   "completed",
   "cancelled",
   "needs_result",
@@ -21,6 +23,7 @@ export const FIXTURE_FILTER_LABELS: Record<FixtureListFilter, string> = {
   all: "All",
   scheduled: "Scheduled",
   in_progress: "In progress",
+  postponed: "Postponed",
   completed: "Completed",
   cancelled: "Cancelled",
   needs_result: "Needs a result",
@@ -44,6 +47,7 @@ export interface StatusAction {
 export const FIXTURE_STATUS_ACTIONS: Record<FixtureStatus, StatusAction[]> = {
   scheduled: [
     { to: "in_progress", label: "Mark in progress", variant: "secondary" },
+    { to: "postponed", label: "Postpone fixture", variant: "secondary" },
     {
       to: "cancelled",
       label: "Cancel fixture",
@@ -53,6 +57,16 @@ export const FIXTURE_STATUS_ACTIONS: Record<FixtureStatus, StatusAction[]> = {
   ],
   in_progress: [
     { to: "scheduled", label: "Back to scheduled", variant: "secondary" },
+    { to: "postponed", label: "Postpone fixture", variant: "secondary" },
+    {
+      to: "cancelled",
+      label: "Cancel fixture",
+      variant: "danger",
+      confirm: "Cancel this fixture?",
+    },
+  ],
+  postponed: [
+    { to: "scheduled", label: "Reschedule fixture", variant: "secondary" },
     {
       to: "cancelled",
       label: "Cancel fixture",

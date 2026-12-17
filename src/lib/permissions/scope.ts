@@ -37,7 +37,10 @@ export function isFederationAdminOf(
   return hasRole(user, "federation_admin", { organizationId });
 }
 export function isLeagueAdminOf(user: CurrentUser | null, leagueId: string) {
-  return hasRole(user, "league_admin", { leagueId });
+  return (
+    hasRole(user, "league_admin", { leagueId }) ||
+    !!user?.inheritedLeagueIds?.includes(leagueId)
+  );
 }
 export function isTeamAdminOf(user: CurrentUser | null, teamId: string) {
   return hasRole(user, "team_admin", { teamId });
