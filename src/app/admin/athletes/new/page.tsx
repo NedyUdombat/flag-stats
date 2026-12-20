@@ -16,21 +16,21 @@ export default async function NewAthletePage({
   const teamParam = await searchParams;
   const user = await getCurrentUser();
   if (!user) redirect("/login?next=/admin/athletes/new");
-  if (!canCreateAthleteForOthers(user)) redirect("/admin/athletes");
+  if (!canCreateAthleteForOthers(user)) redirect("/admin?tab=athletes");
 
   let team: { id: string; name: string } | undefined;
   if (Object.values(teamParam).length > 0) {
     const id = z.uuid().safeParse(teamParam.teamId);
     if (!id.success || !canManageTeam(user, id.data))
-      redirect("/admin/athletes");
+      redirect("/admin?tab=athletes");
     const t = await getTeam(id.data);
-    if (!t || t.deleted_at || !t.claimed_at) redirect("/admin/athletes");
+    if (!t || t.deleted_at || !t.claimed_at) redirect("/admin?tab=athletes");
     team = { id: t.id, name: t.name };
   }
 
   const cancelHref = team
     ? `/admin/teams/${team.id}?tab=members`
-    : "/admin/athletes";
+    : "/admin?tab=athletes";
 
   return (
     <div className="space-y-6">
@@ -38,7 +38,7 @@ export default async function NewAthletePage({
         <nav aria-label="Breadcrumb" className="mb-2 text-sm text-zs-muted">
           {team ? (
             <>
-              <Link href="/admin/teams" className="hover:text-zs-ink">
+              <Link href="/admin?tab=teams" className="hover:text-zs-ink">
                 Teams
               </Link>
               <span className="mx-2" aria-hidden>
@@ -49,7 +49,7 @@ export default async function NewAthletePage({
               </Link>
             </>
           ) : (
-            <Link href="/admin/athletes" className="hover:text-zs-ink">
+            <Link href="/admin?tab=athletes" className="hover:text-zs-ink">
               Athletes
             </Link>
           )}

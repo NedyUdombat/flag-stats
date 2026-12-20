@@ -1,5 +1,6 @@
 export const TEAM_TABS = [
   { id: "overview", label: "Overview" },
+  { id: "profile", label: "Profile" },
   { id: "tournaments", label: "Tournaments" },
   { id: "rosters", label: "Rosters" },
   { id: "members", label: "Members" },

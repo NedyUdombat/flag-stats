@@ -124,7 +124,7 @@ export function WorkspaceOverview({
           },
           {
             label: "Add or manage athletes",
-            href: `/admin/teams/${workspace.id}?tab=members`,
+            href: `/admin/teams/${workspace.id}/members`,
           },
         ]
       : workspace.type === "league"

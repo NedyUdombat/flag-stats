@@ -1,6 +1,11 @@
 "use client";
 
-import { LayoutDashboardIcon, LogOutIcon, UserIcon } from "lucide-react";
+import {
+  HouseIcon,
+  LayoutDashboardIcon,
+  LogOutIcon,
+  SettingsIcon,
+} from "lucide-react";
 import Link from "next/link";
 
 import {
@@ -27,6 +32,7 @@ interface UserMenuProps {
   email: string | null;
   showAdminLink?: boolean;
   showAccountLink?: boolean;
+  showWorkspaceHome?: boolean;
   avatarUrl?: string | null;
   userId?: string | null;
 }
@@ -36,6 +42,7 @@ export function UserMenu({
   email,
   showAdminLink = false,
   showAccountLink = false,
+  showWorkspaceHome = false,
   avatarUrl,
   userId,
 }: UserMenuProps) {
@@ -82,8 +89,17 @@ export function UserMenu({
         {showAccountLink ? (
           <DropdownMenuItem asChild className="p-3">
             <Link href="/account">
-              <UserIcon />
-              My account
+              <SettingsIcon />
+              Account Settings
+            </Link>
+          </DropdownMenuItem>
+        ) : null}
+
+        {showWorkspaceHome ? (
+          <DropdownMenuItem asChild className="p-3">
+            <Link href="/admin">
+              <HouseIcon />
+              Workspace Home
             </Link>
           </DropdownMenuItem>
         ) : null}
@@ -101,7 +117,7 @@ export function UserMenu({
           <DropdownMenuItem asChild variant="destructive" className="p-3">
             <button type="submit" className="w-full">
               <LogOutIcon />
-              Sign out
+              Log out
             </button>
           </DropdownMenuItem>
         </form>

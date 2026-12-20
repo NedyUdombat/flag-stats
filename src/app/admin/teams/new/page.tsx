@@ -10,7 +10,7 @@ export const metadata = { title: "New team" };
 export default async function NewTeamPage() {
   const user = await getCurrentUser();
   if (!user) redirect("/login?next=/admin/teams/new");
-  if (!canCreateTeamShell(user)) redirect("/admin/teams");
+  if (!canCreateTeamShell(user)) redirect("/admin?tab=teams");
 
   const superAdmin = isPlatformAdmin(user);
 
@@ -18,7 +18,7 @@ export default async function NewTeamPage() {
     <div className="space-y-6">
       <header>
         <nav aria-label="Breadcrumb" className="mb-2 text-sm text-zs-muted">
-          <Link href="/admin/teams" className="hover:text-zs-ink">
+          <Link href="/admin?tab=teams" className="hover:text-zs-ink">
             Teams
           </Link>
           <span className="mx-2" aria-hidden>

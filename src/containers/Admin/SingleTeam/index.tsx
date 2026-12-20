@@ -31,8 +31,10 @@ import type {
 } from "./components/team-detail.types";
 import { TeamDetailBanners } from "./components/team-detail-banners";
 import { TeamDetailHeader } from "./components/team-detail-header";
-import { TeamDetailTabs } from "./components/team-detail-tabs";
 import { TeamProfilePanel } from "./components/team-profile-panel";
+import { TeamEditView } from "./components/team-edit-view";
+import { WorkspaceOverview } from "@/containers/Admin/Workspace/workspace-overview";
+import { requireWorkspace, getWorkspaceDashboard } from "@/features/workspaces/workspace.service";
 
 interface SingleTeamDetailContainerProps {
   team: TeamDetail;
@@ -65,7 +67,7 @@ export async function SingleTeamDetailContainer({
 }: SingleTeamDetailContainerProps) {
   const claimed = team.claimed_at !== null;
   const membersEnabled = claimed && !deleted;
-  const activeTab = isTeamTab(searchParams.tab) ? searchParams.tab : "overview";
+  const activeTab = isTeamTab(searchParams.tab) ? searchParams.tab : "profile";
 
   // Tab-specific data
   let invites: TeamInviteRow[] = [];
@@ -87,6 +89,9 @@ export async function SingleTeamDetailContainer({
       adminLoadError = true;
     }
   }
+
+  const workspace = activeTab === "overview" ? await requireWorkspace(user, "team", teamId) : null;
+  const dashboard = workspace ? await getWorkspaceDashboard(user, workspace) : null;
 
   try {
     switch (activeTab) {
@@ -160,9 +165,9 @@ export async function SingleTeamDetailContainer({
 
       <TeamDetailBanners search={searchParams} orphaned={orphaned} />
 
-      <TeamDetailTabs teamId={teamId} activeTab={activeTab} />
 
-      {activeTab === "overview" && <TeamProfilePanel team={team} />}
+      {activeTab === "profile" && <TeamProfilePanel team={team} />}
+      {activeTab === "overview" && workspace && dashboard && <WorkspaceOverview workspace={workspace} data={dashboard} />}
 
       {activeTab === "members" &&
         (membersEnabled ? (
@@ -228,6 +233,8 @@ export async function SingleTeamDetailContainer({
         ))}
 
       {activeTab === "settings" && (
+        <>
+        {!deleted && <TeamEditView team={team} />}
         <DangerZone
           teamId={teamId}
           teamName={team.name}
@@ -235,6 +242,7 @@ export async function SingleTeamDetailContainer({
           hasVerifiedResults={hasVerifiedResults}
           user={user}
         />
+        </>
       )}
     </div>
   );

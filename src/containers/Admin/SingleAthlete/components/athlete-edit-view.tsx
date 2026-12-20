@@ -15,7 +15,7 @@ export function AthleteEditView({
     <div className="space-y-6">
       <header className="">
         <nav aria-label="Breadcrumb" className="mb-2 text-sm text-zs-muted">
-          <Link href="/admin/athletes" className="hover:text-zs-ink">
+          <Link href="/admin?tab=athletes" className="hover:text-zs-ink">
             Athletes
           </Link>
           <span className="mx-2" aria-hidden>

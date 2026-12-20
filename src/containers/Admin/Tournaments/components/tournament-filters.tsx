@@ -154,7 +154,7 @@ export function TournamentFilters({
       {hasFilters && (
         <div className="flex items-center">
           <Link
-            href="/admin/tournaments"
+            href="/admin?tab=tournaments"
             className={cn(
               buttonSecondary,
               "min-h-10! max-h-10! whitespace-nowrap rounded-sm font-sans text-sm font-medium text-zs-muted transition-colors hover:text-zs-ink",

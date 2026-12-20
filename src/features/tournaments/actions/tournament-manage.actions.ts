@@ -30,7 +30,7 @@ import {
 const denied = tournamentError("You don't have permission to do that.");
 const refresh = (id: string) => {
   revalidatePath(`/admin/tournaments/${id}`);
-  revalidatePath("/admin/tournaments");
+  revalidatePath("/admin");
 };
 
 export async function createTournamentAction(
@@ -69,7 +69,7 @@ export async function createTournamentAction(
 
   const newTournamentId = res.data;
 
-  revalidatePath("/admin/tournaments");
+  revalidatePath("/admin");
   tournamentOk("Tournament created successfully.");
   redirect(`/admin/tournaments/${newTournamentId}/structure`);
 }
@@ -153,7 +153,7 @@ export async function softDeleteTournamentAction(
   const res = await softDeleteTournament(id);
   if (!res.ok) return tournamentError(res.message);
   refresh(id);
-  redirect("/admin/tournaments");
+  redirect("/admin?tab=tournaments");
 }
 
 export async function restoreTournamentAction(

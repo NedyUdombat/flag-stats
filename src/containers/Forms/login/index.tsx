@@ -82,7 +82,7 @@ export function LoginForm({ next, defaultEmail }: LoginFormProps) {
           isLoading={isPending}
           rightIcon={<ArrowRightIcon aria-hidden />}
         >
-          {isPending ? "Signing in…" : "Sign in"}
+          {isPending ? "Logging in…" : "Log in"}
         </Button>
       </form>
 

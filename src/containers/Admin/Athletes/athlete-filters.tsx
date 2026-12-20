@@ -189,7 +189,7 @@ export function AthleteFilters({ values }: AthleteFiltersProps) {
       {hasFilters && (
         <div className="flex items-center">
           <Link
-            href="/admin/athletes"
+            href="/admin?tab=athletes"
             className={cn(
               buttonSecondary,
               "min-h-10! max-h-10! whitespace-nowrap rounded-sm font-sans text-sm font-medium text-zs-muted transition-colors hover:text-zs-ink",

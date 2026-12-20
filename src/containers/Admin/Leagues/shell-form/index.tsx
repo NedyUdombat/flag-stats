@@ -129,7 +129,7 @@ export function LeagueShellForm({ superAdmin }: LeagueShellFormProps) {
           <div className="">
             <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
               <Link
-                href="/admin/leagues"
+                href="/admin?tab=leagues"
                 className={cn(
                   buttonSecondary,
                   "flex w-fll cursor-pointer justify-center rounded-sm font-sans text-[14px] font-normal capitalize",

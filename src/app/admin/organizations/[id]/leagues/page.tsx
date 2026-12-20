@@ -46,7 +46,7 @@ export default async function OrganizationLeaguesPage({
           {leagues.map((league) => (
             <Link
               key={league.id}
-              href={`/admin/leagues/${league.id}/overview`}
+              href={`/admin/leagues/${league.id}`}
               className="flex items-center gap-3 rounded-sm border border-white/8 bg-white/[0.02] p-4 transition hover:border-accent-gold/30"
             >
               <span className="grid size-10 shrink-0 place-items-center rounded-sm bg-white/5 text-accent-gold">

@@ -63,7 +63,7 @@ export async function TournamentsAdminContainer({
             action={
               hasFilters ? (
                 <Link
-                  href="/admin/tournaments"
+                  href="/admin?tab=tournaments"
                   className="text-sm font-semibold text-zs-lime hover:underline"
                 >
                   Clear filters

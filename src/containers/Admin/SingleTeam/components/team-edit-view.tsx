@@ -13,7 +13,7 @@ export function TeamEditView({ team }: LeagueEditViewProps) {
     <div className="space-y-6">
       <header>
         <nav aria-label="Breadcrumb" className="mb-2 text-sm text-zs-muted">
-          <Link href="/admin/teams" className="hover:text-zs-ink">
+          <Link href="/admin?tab=teams" className="hover:text-zs-ink">
             Teams
           </Link>
           <span className="mx-2" aria-hidden>

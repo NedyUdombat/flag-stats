@@ -25,7 +25,7 @@ const refresh = (id: string) => {
   revalidatePath(`/admin/fixtures/${id}`);
   revalidatePath("/admin/fixtures");
   revalidatePath("/admin/verifications");
-  revalidatePath("/admin/tournaments", "layout");
+  revalidatePath("/admin", "layout");
 };
 const scoreIssue = (e: z.ZodError) =>
   fixtureError(e.issues[0]?.message ?? "Enter both scores.");

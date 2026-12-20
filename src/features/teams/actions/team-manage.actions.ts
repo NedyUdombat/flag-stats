@@ -17,7 +17,7 @@ import { type TeamActionState, teamError, teamOk } from "../team.types";
 const denied = teamError("You don't have permission to do that.");
 const refresh = (id: string) => {
   revalidatePath(`/admin/teams/${id}`);
-  revalidatePath("/admin/teams");
+  revalidatePath("/admin");
 };
 
 export async function updateTeamAction(
@@ -44,7 +44,7 @@ export async function removeTeamAdminAction(
   const res = await removeTeamAdmin(teamId, userId);
   if (!res.ok) return teamError(res.message);
   refresh(teamId);
-  if (user.id === userId) redirect("/admin/teams"); // left the team, no access any more
+  if (user.id === userId) redirect("/admin?tab=teams"); // left the team, no access any more
   return teamOk();
 }
 
@@ -56,7 +56,7 @@ export async function softDeleteTeamAction(
   const res = await softDeleteTeam(teamId);
   if (!res.ok) return teamError(res.message);
   refresh(teamId);
-  redirect("/admin/teams");
+  redirect("/admin?tab=teams");
 }
 
 export async function restoreTeamAction(

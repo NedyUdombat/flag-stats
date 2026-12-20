@@ -10,7 +10,7 @@ export const metadata = { title: "New league" };
 export default async function NewLeaguePage() {
   const user = await getCurrentUser();
   if (!user) redirect("/login?next=/admin/leagues/new");
-  if (!canCreateLeagueShell(user)) redirect("/admin/leagues");
+  if (!canCreateLeagueShell(user)) redirect("/admin?tab=leagues");
 
   const superAdmin = isPlatformAdmin(user);
 
@@ -18,7 +18,7 @@ export default async function NewLeaguePage() {
     <div className="space-y-6">
       <header>
         <nav aria-label="Breadcrumb" className="mb-2 text-sm text-zs-muted">
-          <Link href="/admin/leagues" className="hover:text-zs-ink">
+          <Link href="/admin?tab=leagues" className="hover:text-zs-ink">
             Leagues
           </Link>
           <span className="mx-2" aria-hidden>

@@ -1,22 +1,29 @@
-import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { WorkspaceLobby } from "@/containers/Admin/Workspace/workspace-lobby";
 import { getCurrentUser } from "@/features/users/user.service";
 import { listUserWorkspaces } from "@/features/workspaces/workspace.service";
 
-export const metadata = { title: "Your workspaces" };
+export const metadata = { title: "Workspace" };
 
-export default async function AdminDashboardPage() {
+export default async function AdminDashboardPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ tab?: string }>;
+}) {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
-  const [workspaces, cookieStore] = await Promise.all([
+
+  const [{ tab }, workspaces] = await Promise.all([
+    searchParams,
     listUserWorkspaces(user),
-    cookies(),
   ]);
-  const saved = cookieStore.get("flagstats_active_workspace")?.value;
-  const selected = workspaces.find(
-    (workspace) => `${workspace.type}:${workspace.id}` === saved,
+
+  return (
+    <WorkspaceLobby
+      workspaces={workspaces}
+      platformAdmin={user.platformRole === "super_admin"}
+      user={user}
+      tab={tab}
+    />
   );
-  if (selected) redirect(selected.href);
-  return <WorkspaceLobby workspaces={workspaces} userId={user.id} />;
 }

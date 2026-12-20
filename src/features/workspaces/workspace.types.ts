@@ -1,4 +1,9 @@
-export type WorkspaceType = "team" | "league" | "organization" | "athlete";
+export type WorkspaceType =
+  | "team"
+  | "league"
+  | "organization"
+  | "athlete"
+  | "tournament";
 
 export type Workspace = {
   id: string;

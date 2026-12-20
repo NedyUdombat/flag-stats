@@ -14,6 +14,7 @@ import {
   getTournamentPairResults,
   getTournamentStages,
   getTournamentStandings,
+  listTournamentOptions,
   listTournamentRegistrations,
 } from "@/features/tournaments/tournament.service";
 import type { RegistrationRow } from "@/features/tournaments/tournament.types";
@@ -25,7 +26,7 @@ import type {
 } from "./components/tournament-detail.types";
 import { TournamentDetailBanners } from "./components/tournament-detail-banners";
 import { TournamentDetailHeader } from "./components/tournament-detail-header";
-import { TournamentDetailTabs } from "./components/tournament-detail-tabs";
+import { TournamentEditView } from "./components/tournament-edit-view";
 import { TournamentFixturesTab } from "./components/tournament-fixtures-tab";
 import { TournamentProfilePanel } from "./components/tournament-profile-panel";
 import { TournamentRegistrationTab } from "./components/tournament-reg-tab";
@@ -54,7 +55,7 @@ export async function SingleTournamentDetailContainer({
   const status = tournament.status as TournamentStatus;
   const activeTab = isTournamentTab(searchParams.tab)
     ? searchParams.tab
-    : "overview";
+    : "profile";
 
   let registrations: RegistrationRow[] = [];
   let availableTeams: { id: string; name: string; logoUrl?: string | null }[] =
@@ -195,9 +196,8 @@ export async function SingleTournamentDetailContainer({
         status={status}
         pending={pending}
       />
-      <TournamentDetailTabs tournamentId={tournamentId} activeTab={activeTab} />
 
-      {activeTab === "overview" && (
+      {activeTab === "profile" && (
         <TournamentProfilePanel
           tournament={tournament}
           approved={approved}
@@ -241,12 +241,43 @@ export async function SingleTournamentDetailContainer({
       )}
 
       {activeTab === "rosters" && <RostersPanel summary={rosterSummary} />}
+      {activeTab === "overview" && (
+        <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="rounded-sm border border-white/10 bg-white/[0.02] p-4">
+            <p className="text-xs text-zs-muted">Registered teams</p>
+            <p className="mt-2 font-display text-3xl font-bold text-zs-ink">
+              {registrations.length}
+            </p>
+          </div>
+          <div className="rounded-sm border border-white/10 bg-white/[0.02] p-4">
+            <p className="text-xs text-zs-muted">Approved registrations</p>
+            <p className="mt-2 font-display text-3xl font-bold text-zs-ink">
+              {approved}
+            </p>
+          </div>
+          <div className="rounded-sm border border-white/10 bg-white/[0.02] p-4">
+            <p className="text-xs text-zs-muted">Pending registrations</p>
+            <p className="mt-2 font-display text-3xl font-bold text-zs-ink">
+              {pending}
+            </p>
+          </div>
+        </section>
+      )}
       {activeTab === "settings" && (
-        <TournamentSettingsTab
-          tournament={tournament}
-          deleted={deleted}
-          user={user}
-        />
+        <>
+          {!deleted && (
+            <TournamentEditView
+              tournament={tournament}
+              user={user}
+              options={await listTournamentOptions()}
+            />
+          )}
+          <TournamentSettingsTab
+            tournament={tournament}
+            deleted={deleted}
+            user={user}
+          />
+        </>
       )}
     </div>
   );

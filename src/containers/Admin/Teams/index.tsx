@@ -61,7 +61,7 @@ export async function TeamsAdminContainer({
             action={
               hasFilters ? (
                 <Link
-                  href="/admin/teams"
+                  href="/admin?tab=teams"
                   className="text-sm font-medium text-zs-ink underline underline-offset-4 hover:text-zs-lime"
                 >
                   Clear filters

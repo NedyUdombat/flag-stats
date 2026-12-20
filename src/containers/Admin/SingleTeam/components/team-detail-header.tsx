@@ -1,9 +1,4 @@
-import {
-  ArrowLeftIcon,
-  ExternalLinkIcon,
-  MapPinIcon,
-  PencilIcon,
-} from "lucide-react";
+import { ArrowLeftIcon, ExternalLinkIcon, MapPinIcon } from "lucide-react";
 import Link from "next/link";
 
 import { TeamStatusBadges } from "@/containers/Admin/Teams/components/team-badges";
@@ -31,7 +26,7 @@ export function TeamDetailHeader({
   return (
     <header className="space-y-4 sm:space-y-6">
       <Link
-        href="/admin/teams"
+        href="/admin?tab=teams"
         className="group inline-flex items-center gap-2 font-sans text-[10px] font-semibold uppercase tracking-[0.14em] text-zs-muted transition-colors hover:text-accent-gold sm:text-[11px]"
       >
         <ArrowLeftIcon className="size-3.5 transition-transform group-hover:-translate-x-1" />
@@ -55,18 +50,6 @@ export function TeamDetailHeader({
             <h1 className="min-w-0 wrap-break-word font-sans text-2xl font-bold uppercase leading-tight tracking-wide text-zs-ink sm:text-3xl lg:text-4xl">
               {team.name}
             </h1>
-
-            {/* Mobile: Icon-only edit button */}
-            {!deleted && (
-              <Link
-                href={`/admin/teams/${teamId}?mode=edit`}
-                aria-label="Edit team"
-                title="Edit team"
-                className="flex size-9 shrink-0 items-center justify-center rounded-sm border border-accent-gold/20 bg-accent-gold/10 text-accent-gold transition-colors hover:bg-accent-gold/20 sm:hidden"
-              >
-                <PencilIcon className="size-4" />
-              </Link>
-            )}
           </div>
 
           <div className="flex flex-wrap items-center">
@@ -97,17 +80,6 @@ export function TeamDetailHeader({
             )}
           </div>
         </div>
-
-        {/* Tablet and desktop: Full edit button */}
-        {!deleted && (
-          <Link
-            href={`/admin/teams/${teamId}?mode=edit`}
-            className="hidden shrink-0 items-center justify-center gap-2 rounded-sm bg-accent-gold px-5 py-3 font-data text-xs font-normal capitalize tracking-wider text-[#090B10] transition-colors hover:bg-accent-gold/85 sm:inline-flex"
-          >
-            <PencilIcon className="size-3.5" />
-            Edit team
-          </Link>
-        )}
       </div>
     </header>
   );

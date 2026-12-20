@@ -152,7 +152,7 @@ export async function createUnclaimedAthleteAction(
     return { status: "error", message: sent.message };
   }
 
-  revalidatePath("/admin/athletes");
+  revalidatePath("/admin");
   if (teamId) {
     revalidatePath(`/admin/teams/${teamId}`);
     redirect(
@@ -200,7 +200,7 @@ export async function updateUnclaimedAthleteAction(
     return { status: "error", message: "You can't edit this profile." };
 
   revalidatePath(`/admin/athletes/${id}`);
-  revalidatePath("/admin/athletes");
+  revalidatePath("/admin");
   return { status: "success", message: "Athlete updated." };
 }
 
@@ -240,6 +240,6 @@ export async function deleteUnclaimedAthleteAction(
   }
 
   await deleteCloudinaryImage(before?.photo_url);
-  revalidatePath("/admin/athletes");
-  redirect("/admin/athletes");
+  revalidatePath("/admin");
+  redirect("/admin?tab=athletes");
 }

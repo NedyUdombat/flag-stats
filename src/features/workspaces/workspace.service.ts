@@ -14,7 +14,7 @@ import type {
 } from "./workspace.types";
 
 const hrefFor = (type: WorkspaceType, id: string) =>
-  `/admin/${type === "organization" ? "organizations" : `${type}s`}/${id}/overview`;
+  `/admin/${type === "organization" ? "organizations" : `${type}s`}/${id}`;
 
 const uniqueIds = (values: (string | null)[]) => [
   ...new Set(values.filter((value): value is string => Boolean(value))),
@@ -40,52 +40,74 @@ export const listUserWorkspaces = cache(
     );
     const platformAdmin = user.platformRole === "super_admin";
 
-    const [teamsResult, leaguesResult, organizationsResult, athleteResult] =
-      await Promise.all([
-        platformAdmin
+    const effectiveLeagueIds = uniqueIds([
+      ...leagueIds,
+      ...(user.inheritedLeagueIds ?? []),
+    ]);
+
+    const [
+      teamsResult,
+      leaguesResult,
+      organizationsResult,
+      athleteResult,
+      tournamentsResult,
+    ] = await Promise.all([
+      platformAdmin
+        ? supabase
+            .from("teams")
+            .select("id, name, logo_url")
+            .is("deleted_at", null)
+            .limit(500)
+        : teamIds.length
           ? supabase
               .from("teams")
               .select("id, name, logo_url")
+              .in("id", teamIds)
               .is("deleted_at", null)
-              .limit(500)
-          : teamIds.length
-            ? supabase
-                .from("teams")
-                .select("id, name, logo_url")
-                .in("id", teamIds)
-                .is("deleted_at", null)
-            : Promise.resolve({ data: [] }),
-        platformAdmin
+          : Promise.resolve({ data: [] }),
+      platformAdmin
+        ? supabase
+            .from("leagues")
+            .select("id, name, logo_url")
+            .is("deleted_at", null)
+            .limit(500)
+        : leagueIds.length
           ? supabase
               .from("leagues")
               .select("id, name, logo_url")
+              .in("id", leagueIds)
               .is("deleted_at", null)
-              .limit(500)
-          : leagueIds.length
-            ? supabase
-                .from("leagues")
-                .select("id, name, logo_url")
-                .in("id", leagueIds)
-                .is("deleted_at", null)
-            : Promise.resolve({ data: [] }),
-        platformAdmin
+          : Promise.resolve({ data: [] }),
+      platformAdmin
+        ? supabase.from("organizations").select("id, name, logo_url").limit(500)
+        : organizationIds.length
           ? supabase
               .from("organizations")
               .select("id, name, logo_url")
+              .in("id", organizationIds)
+          : Promise.resolve({ data: [] }),
+      supabase
+        .from("athletes")
+        .select("id, full_name, photo_url, slug")
+        .eq("profile_user_id", user.id)
+        .is("deleted_at", null)
+        .order("full_name")
+        .limit(100),
+      platformAdmin
+        ? supabase
+            .from("tournaments")
+            .select("id, name, logo_url, league_id")
+            .is("deleted_at", null)
+            .limit(500)
+        : effectiveLeagueIds.length
+          ? supabase
+              .from("tournaments")
+              .select("id, name, logo_url, league_id")
+              .in("league_id", effectiveLeagueIds)
+              .is("deleted_at", null)
               .limit(500)
-          : organizationIds.length
-            ? supabase
-                .from("organizations")
-                .select("id, name, logo_url")
-                .in("id", organizationIds)
-            : Promise.resolve({ data: [] }),
-        supabase
-          .from("athletes")
-          .select("id, full_name, photo_url, slug")
-          .eq("profile_user_id", user.id)
-          .is("deleted_at", null)
-          .maybeSingle(),
-      ]);
+          : Promise.resolve({ data: [] }),
+    ]);
 
     const workspaces: Workspace[] = [];
     for (const row of teamsResult.data ?? [])
@@ -136,16 +158,51 @@ export const listUserWorkspaces = cache(
             inherited: true,
           });
       }
+
+      const inheritedLeagueIds = uniqueIds(
+        (inheritedLeagues ?? []).map((league) => league.id),
+      );
+      const existingTournamentIds = new Set(
+        (tournamentsResult.data ?? []).map((tournament) => tournament.id),
+      );
+      if (inheritedLeagueIds.length) {
+        const { data: inheritedTournaments } = await supabase
+          .from("tournaments")
+          .select("id, name, logo_url, league_id")
+          .in("league_id", inheritedLeagueIds)
+          .is("deleted_at", null)
+          .limit(500);
+        for (const row of inheritedTournaments ?? []) {
+          if (!existingTournamentIds.has(row.id))
+            workspaces.push({
+              id: row.id,
+              type: "tournament",
+              name: row.name,
+              imageUrl: row.logo_url,
+              href: hrefFor("tournament", row.id),
+              inherited: true,
+            });
+        }
+      }
     }
 
-    if (athleteResult.data) {
+    for (const row of tournamentsResult.data ?? [])
       workspaces.push({
-        id: athleteResult.data.id,
+        id: row.id,
+        type: "tournament",
+        name: row.name,
+        imageUrl: row.logo_url,
+        href: hrefFor("tournament", row.id),
+      });
+
+    for (const athlete of athleteResult.data ?? []) {
+      workspaces.push({
+        id: athlete.id,
         type: "athlete",
-        name: athleteResult.data.full_name,
-        imageUrl: athleteResult.data.photo_url,
-        href: hrefFor("athlete", athleteResult.data.id),
-        publicHref: `/athletes/${athleteResult.data.slug}`,
+        name: athlete.full_name,
+        imageUrl: athlete.photo_url,
+        href: hrefFor("athlete", athlete.id),
+        publicHref: `/athletes/${athlete.slug}`,
       });
     }
 
@@ -154,6 +211,7 @@ export const listUserWorkspaces = cache(
       league: 1,
       organization: 2,
       athlete: 3,
+      tournament: 4,
     };
     return workspaces.sort(
       (a, b) => order[a.type] - order[b.type] || a.name.localeCompare(b.name),

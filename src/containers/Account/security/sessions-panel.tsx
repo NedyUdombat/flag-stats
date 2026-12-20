@@ -30,7 +30,7 @@ export function SessionsPanel() {
           )}
         >
           <LogOutIcon className="size-4" aria-hidden />
-          {pending ? "Signing out…" : "Sign out other devices"}
+          {pending ? "Logging out…" : "Log out from other devices"}
         </button>
         <Message state={state} />
       </div>

@@ -71,7 +71,7 @@ export function TournamentFilters({
           href={
             leagueId
               ? `/admin/tournaments?league=${leagueId}`
-              : "/admin/tournaments"
+              : "/admin?tab=tournaments"
           }
           className="pb-2 text-sm font-semibold text-zs-lime hover:underline"
         >

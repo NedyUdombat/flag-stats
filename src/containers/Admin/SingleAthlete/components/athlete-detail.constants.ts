@@ -1,5 +1,6 @@
 export const ATHLETE_TABS = [
   { id: "overview", label: "Overview" },
+  { id: "profile", label: "Profile" },
   { id: "invitations", label: "Invitations" },
   { id: "teams", label: "Teams" },
   { id: "tournaments", label: "Tournaments" },

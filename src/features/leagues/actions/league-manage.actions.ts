@@ -24,7 +24,7 @@ import { type LeagueActionState, leagueError, leagueOk } from "../league.types";
 const denied = leagueError("You don't have permission to do that.");
 const refresh = (id: string) => {
   revalidatePath(`/admin/leagues/${id}`);
-  revalidatePath("/admin/leagues");
+  revalidatePath("/admin");
 };
 
 export async function updateLeagueAction(
@@ -51,7 +51,7 @@ export async function removeLeagueAdminAction(
   const res = await removeLeagueAdmin(leagueId, userId);
   if (!res.ok) return leagueError(res.message);
   refresh(leagueId);
-  if (user.id === userId) redirect("/admin/leagues");
+  if (user.id === userId) redirect("/admin?tab=leagues");
   return leagueOk();
 }
 
@@ -63,7 +63,7 @@ export async function softDeleteLeagueAction(
   const res = await softDeleteLeague(leagueId);
   if (!res.ok) return leagueError(res.message);
   refresh(leagueId);
-  redirect("/admin/leagues");
+  redirect("/admin?tab=leagues");
 }
 
 export async function restoreLeagueAction(

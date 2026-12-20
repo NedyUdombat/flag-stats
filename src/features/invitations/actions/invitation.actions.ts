@@ -145,7 +145,7 @@ export async function acceptMyInvitationAction(
   );
 }
 
-/** Wrong-account case: sign out and come back to the same invitation. */
+/** Wrong-account case: Log out and come back to the same invitation. */
 export async function signOutToInviteAction(token: string) {
   if (!isTokenFormat(token)) redirect("/login");
   const supabase = await createServerClient();

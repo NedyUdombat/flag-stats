@@ -5,13 +5,10 @@ import {
   getWorkspaceDashboard,
   requireWorkspace,
 } from "@/features/workspaces/workspace.service";
-import type { WorkspaceType } from "@/features/workspaces/workspace.types";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-export const metadata = { title: "Workspace overview" };
-
-export default async function OrganizationWorkspaceOverviewPage({
+export default async function OrganizationOverviewPage({
   params,
 }: {
   params: Promise<{ id: string }>;
@@ -20,11 +17,7 @@ export default async function OrganizationWorkspaceOverviewPage({
   if (!UUID.test(id)) notFound();
   const user = await getCurrentUser();
   if (!user) redirect("/login");
-  const workspace = await requireWorkspace(
-    user,
-    "organization" as WorkspaceType,
-    id,
-  );
+  const workspace = await requireWorkspace(user, "organization", id);
   const data = await getWorkspaceDashboard(user, workspace);
   return <WorkspaceOverview workspace={workspace} data={data} />;
 }
