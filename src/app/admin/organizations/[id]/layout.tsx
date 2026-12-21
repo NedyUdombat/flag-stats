@@ -1,8 +1,7 @@
-import { notFound, redirect } from "next/navigation";
+import { redirect } from "next/navigation";
+import { OrganizationDetailTabs } from "@/containers/Admin/SingleOrganization/organization-detail-tabs";
 import { getCurrentUser } from "@/features/users/user.service";
-import { requireWorkspace } from "@/features/workspaces/workspace.service";
-
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+import { getOrganizationWorkspaceForUser } from "@/features/workspaces/workspace.service";
 
 export default async function OrganizationWorkspaceLayout({
   children,
@@ -12,34 +11,40 @@ export default async function OrganizationWorkspaceLayout({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  if (!UUID.test(id)) notFound();
   const user = await getCurrentUser();
   if (!user) redirect("/login");
-  const workspace = await requireWorkspace(user, "organization", id);
+  const organization = await getOrganizationWorkspaceForUser(user, id);
+
   return (
     <div className="space-y-6">
-      <header className="flex min-w-0 items-center gap-3 border-b border-zs-line pb-5">
-        {workspace.imageUrl ? (
+      <header className="flex min-w-0 items-center gap-4 border-b border-zs-line pb-5">
+        {organization.imageUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
-            src={workspace.imageUrl}
+            src={organization.imageUrl}
             alt=""
-            className="size-12 rounded-sm border border-white/10 object-cover"
+            className="size-16 rounded-sm border border-white/10 object-cover"
           />
         ) : (
-          <div className="grid size-12 place-items-center rounded-sm bg-white/[0.04] font-bold text-accent-gold">
-            {workspace.name.slice(0, 2).toUpperCase()}
+          <div className="grid size-16 shrink-0 place-items-center rounded-sm border border-white/10 bg-white/[0.04] font-display text-xl font-bold text-accent-gold">
+            {organization.name.slice(0, 2).toUpperCase()}
           </div>
         )}
         <div className="min-w-0">
-          <p className="font-data text-[9px] uppercase tracking-[0.18em] text-zs-muted">
-            Organisation workspace
+          <p className="font-data text-[10px] uppercase tracking-[0.18em] text-accent-gold">
+            Organization
           </p>
-          <p className="truncate text-lg font-bold uppercase text-zs-ink">
-            {workspace.name}
-          </p>
+          <h1 className="mt-1 truncate font-display text-2xl font-bold uppercase text-zs-ink sm:text-3xl">
+            {organization.name}
+          </h1>
+          {organization.location && (
+            <p className="mt-1 text-sm text-zs-muted">
+              {organization.location}
+            </p>
+          )}
         </div>
       </header>
+      <OrganizationDetailTabs organizationId={id} />
       {children}
     </div>
   );

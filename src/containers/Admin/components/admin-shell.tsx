@@ -43,13 +43,13 @@ export function AdminShell({
       <div
         className={cn(
           "relative min-w-0 flex-1 transition-[margin] duration-300 ease-in-out",
-          collapsed ? "lg:ml-[76px]" : "lg:ml-64",
+          collapsed ? "lg:ml-15" : "lg:ml-64",
         )}
       >
         <header
           className={cn(
-            "fixed top-0 right-0 z-40 hidden h-16 items-center justify-between border-b border-white/[0.04] bg-black/20 px-6 backdrop-blur-2xl lg:flex xl:px-8",
-            collapsed ? "left-[76px]" : "left-64",
+            "fixed top-0 right-0 z-40 hidden h-16 items-center justify-between border-b border-white/8 bg-black/20 px-6 backdrop-blur-2xl lg:flex xl:px-8",
+            collapsed ? "left-15" : "left-64",
           )}
         >
           <div className="flex min-w-0 items-center gap-3">
@@ -68,21 +68,22 @@ export function AdminShell({
           <div className="flex items-center gap-4">
             <Link
               href="/"
-              className="group inline-flex h-9 items-center gap-2 rounded-sm border border-white/8 bg-white/2.5 px-3.5 font-data text-[11px] font-normal capitalize tracking-[0.12em] text-zs-muted transition-all hover:border-accent-gold/30 hover:bg-accent-gold/6 hover:text-accent-gold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-gold"
+              className="group inline-flex h-9 max-h-9 items-center gap-2 rounded-sm border border-white/8 bg-white/2.5 px-3.5 font-sans text-[11px] font-normal capitalize tracking-[0.12em] text-zs-muted transition-all hover:border-accent-gold/30 hover:bg-accent-gold/6 hover:text-accent-gold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-gold"
             >
-              View public app{" "}
+              <p className="group-hover:-translate-y-0.5 group-hover:translate-x-0.5">
+                View public app{" "}
+              </p>
               <ExternalLinkIcon
-                className="size-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                className="size-3 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
                 aria-hidden
               />
             </Link>
-            <div className="h-8 w-px bg-white/8" />
             <div className="flex items-center gap-3">
               <div className="hidden text-right sm:block">
-                <p className="max-w-48 truncate font-data text-xs font-bold text-zs-ink">
+                <p className="max-w-48 truncate font-sans text-xs font-bold text-zs-ink">
                   {user.fullName ?? user.email}
                 </p>
-                <p className="mt-1 font-data text-[10px] font-medium uppercase tracking-wider text-zs-muted">
+                <p className="mt-1 font-sans text-[10px] font-medium uppercase tracking-wider text-zs-muted">
                   {userRole}
                 </p>
               </div>

@@ -3,6 +3,7 @@ import "server-only";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { getAthleteDetail } from "@/features/athletes/athlete.service";
+import { canManageOrganization } from "@/lib/permissions";
 import { createServerClient } from "@/lib/supabase/server";
 import type { CurrentUser } from "@/types/users/types";
 import type {
@@ -55,40 +56,43 @@ export const listUserWorkspaces = cache(
       platformAdmin
         ? supabase
             .from("teams")
-            .select("id, name, logo_url")
+            .select("id, name, logo_url, home_city")
             .is("deleted_at", null)
             .limit(500)
         : teamIds.length
           ? supabase
               .from("teams")
-              .select("id, name, logo_url")
+              .select("id, name, logo_url, home_city")
               .in("id", teamIds)
               .is("deleted_at", null)
           : Promise.resolve({ data: [] }),
       platformAdmin
         ? supabase
             .from("leagues")
-            .select("id, name, logo_url")
+            .select("id, name, logo_url, region")
             .is("deleted_at", null)
             .limit(500)
         : leagueIds.length
           ? supabase
               .from("leagues")
-              .select("id, name, logo_url")
+              .select("id, name, logo_url, region")
               .in("id", leagueIds)
               .is("deleted_at", null)
           : Promise.resolve({ data: [] }),
       platformAdmin
-        ? supabase.from("organizations").select("id, name, logo_url").limit(500)
+        ? supabase
+            .from("organizations")
+            .select("id, name, logo_url, country")
+            .limit(500)
         : organizationIds.length
           ? supabase
               .from("organizations")
-              .select("id, name, logo_url")
+              .select("id, name, logo_url, country")
               .in("id", organizationIds)
           : Promise.resolve({ data: [] }),
       supabase
         .from("athletes")
-        .select("id, full_name, photo_url, slug")
+        .select("id, full_name, photo_url, slug, primary_position")
         .eq("profile_user_id", user.id)
         .is("deleted_at", null)
         .order("full_name")
@@ -96,13 +100,17 @@ export const listUserWorkspaces = cache(
       platformAdmin
         ? supabase
             .from("tournaments")
-            .select("id, name, logo_url, league_id")
+            .select(
+              "id, name, logo_url, league_id, format, gender_category, age_group, status",
+            )
             .is("deleted_at", null)
             .limit(500)
         : effectiveLeagueIds.length
           ? supabase
               .from("tournaments")
-              .select("id, name, logo_url, league_id")
+              .select(
+                "id, name, logo_url, league_id, format, gender_category, age_group, status",
+              )
               .in("league_id", effectiveLeagueIds)
               .is("deleted_at", null)
               .limit(500)
@@ -117,6 +125,7 @@ export const listUserWorkspaces = cache(
         name: row.name,
         imageUrl: row.logo_url,
         href: hrefFor("team", row.id),
+        location: row.home_city,
       });
     for (const row of leaguesResult.data ?? [])
       workspaces.push({
@@ -125,6 +134,7 @@ export const listUserWorkspaces = cache(
         name: row.name,
         imageUrl: row.logo_url,
         href: hrefFor("league", row.id),
+        location: row.region,
       });
     for (const row of organizationsResult.data ?? [])
       workspaces.push({
@@ -133,13 +143,14 @@ export const listUserWorkspaces = cache(
         name: row.name,
         imageUrl: row.logo_url,
         href: hrefFor("organization", row.id),
+        location: row.country,
       });
 
     // Organisation admins can also switch directly into each associated league workspace.
     if (organizationIds.length && !platformAdmin) {
       const { data: inheritedLeagues } = await supabase
         .from("leagues")
-        .select("id, name, logo_url")
+        .select("id, name, logo_url, region")
         .in("organization_id", organizationIds)
         .is("deleted_at", null);
       const known = new Set(
@@ -156,6 +167,7 @@ export const listUserWorkspaces = cache(
             imageUrl: row.logo_url,
             href: hrefFor("league", row.id),
             inherited: true,
+            location: row.region,
           });
       }
 
@@ -168,7 +180,9 @@ export const listUserWorkspaces = cache(
       if (inheritedLeagueIds.length) {
         const { data: inheritedTournaments } = await supabase
           .from("tournaments")
-          .select("id, name, logo_url, league_id")
+          .select(
+            "id, name, logo_url, league_id, format, gender_category, age_group, status",
+          )
           .in("league_id", inheritedLeagueIds)
           .is("deleted_at", null)
           .limit(500);
@@ -181,6 +195,13 @@ export const listUserWorkspaces = cache(
               imageUrl: row.logo_url,
               href: hrefFor("tournament", row.id),
               inherited: true,
+              location: null,
+              tournamentMeta: {
+                format: row.format,
+                gender_category: row.gender_category,
+                age_group: row.age_group,
+                status: row.status,
+              },
             });
         }
       }
@@ -193,6 +214,13 @@ export const listUserWorkspaces = cache(
         name: row.name,
         imageUrl: row.logo_url,
         href: hrefFor("tournament", row.id),
+        location: null,
+        tournamentMeta: {
+          format: row.format,
+          gender_category: row.gender_category,
+          age_group: row.age_group,
+          status: row.status,
+        },
       });
 
     for (const athlete of athleteResult.data ?? []) {
@@ -203,6 +231,10 @@ export const listUserWorkspaces = cache(
         imageUrl: athlete.photo_url,
         href: hrefFor("athlete", athlete.id),
         publicHref: `/athletes/${athlete.slug}`,
+        location: null,
+        athleteMeta: {
+          primary_position: athlete.primary_position,
+        },
       });
     }
 
@@ -218,6 +250,28 @@ export const listUserWorkspaces = cache(
     );
   },
 );
+
+export async function getOrganizationWorkspaceForUser(
+  user: CurrentUser,
+  organizationId: string,
+): Promise<Workspace> {
+  if (!canManageOrganization(user, organizationId)) notFound();
+  const supabase = await createServerClient();
+  const { data, error } = await supabase
+    .from("organizations")
+    .select("id, name, logo_url, country")
+    .eq("id", organizationId)
+    .maybeSingle();
+  if (error || !data) notFound();
+  return {
+    id: data.id,
+    type: "organization",
+    name: data.name,
+    imageUrl: data.logo_url,
+    href: `/admin/organizations/${data.id}`,
+    location: data.country,
+  };
+}
 
 export async function requireWorkspace(
   user: CurrentUser,
@@ -313,7 +367,9 @@ export async function getWorkspaceDashboard(
     await Promise.all([
       getWorkspaceFixtures(workspace, "upcoming", 4),
       getWorkspaceFixtures(workspace, "results", 4),
-      workspace.type === "league" || workspace.type === "organization"
+      workspace.type === "league" ||
+      workspace.type === "organization" ||
+      workspace.type === "tournament"
         ? getWorkspaceFixtures(workspace, "pending", 4)
         : Promise.resolve([]),
       (
@@ -342,8 +398,44 @@ export async function getWorkspaceDashboard(
     approved_results: 0,
     pending_results: 0,
   };
-  const recentActivity: WorkspaceActivity[] = [];
+  const activityResult = await (
+    supabase as unknown as {
+      rpc: (
+        name: string,
+        args: Record<string, unknown>,
+      ) => Promise<{
+        data:
+          | {
+              id: string;
+              action: string;
+              actor_name: string | null;
+              created_at: string;
+              entity_type: string;
+              entity_id: string;
+            }[]
+          | null;
+        error: { message: string } | null;
+      }>;
+    }
+  ).rpc("workspace_recent_activity", {
+    p_workspace_type: workspace.type,
+    p_workspace_id: workspace.id,
+    p_limit: 8,
+  });
+  if (activityResult.error)
+    throw new Error("Could not load workspace activity.");
+  const recentActivity: WorkspaceActivity[] = (activityResult.data ?? []).map(
+    (row) => ({
+      id: row.id,
+      action: row.action,
+      actorName: row.actor_name,
+      createdAt: row.created_at,
+      entityType: row.entity_type,
+      entityId: row.entity_id,
+    }),
+  );
 
+  let tournamentSummary: WorkspaceDashboardData["tournamentSummary"];
   let metrics: WorkspaceDashboardData["metrics"] = [];
   let tournaments: WorkspaceDashboardData["activeTournaments"] = [];
   let teams: WorkspaceDashboardData["teams"];
@@ -382,6 +474,87 @@ export async function getWorkspaceDashboard(
       { label: "Active athletes", value: counts.active_athletes },
       { label: "Tournament entries", value: counts.tournament_entries },
       { label: "Upcoming fixtures", value: counts.upcoming_fixtures },
+    ];
+  } else if (workspace.type === "tournament") {
+    const [tournamentResult, stagesResult, registrationsResult, rosterResult] =
+      await Promise.all([
+        supabase
+          .from("tournaments")
+          .select("id, name, start_date, status, league:leagues(name)")
+          .eq("id", workspace.id)
+          .maybeSingle(),
+        supabase
+          .from("tournament_stages")
+          .select("id", { count: "exact", head: true })
+          .eq("tournament_id", workspace.id),
+        supabase
+          .from("tournament_registrations")
+          .select("id, team_id, status, team:teams(id, name, logo_url)")
+          .eq("tournament_id", workspace.id)
+          .in("status", ["pending", "approved"]),
+        supabase
+          .from("tournament_roster_entries")
+          .select("id", { count: "exact", head: true })
+          .eq("tournament_id", workspace.id)
+          .in("status", ["pending", "accepted"]),
+      ]);
+    if (
+      tournamentResult.error ||
+      stagesResult.error ||
+      registrationsResult.error ||
+      rosterResult.error
+    )
+      throw new Error("Could not load tournament overview.");
+    const tournament = tournamentResult.data;
+    if (!tournament) notFound();
+    const registrations = (registrationsResult.data ?? []) as unknown as {
+      id: string;
+      team_id: string;
+      status: string;
+      team: { id: string; name: string; logo_url: string | null } | null;
+    }[];
+    const approvedRegistrations = registrations.filter(
+      (row) => row.status === "approved",
+    );
+    const pendingRegistrations = registrations.filter(
+      (row) => row.status === "pending",
+    );
+    teams = registrations.flatMap((row) =>
+      row.team
+        ? [
+            {
+              id: row.team.id,
+              name: row.team.name,
+              logoUrl: row.team.logo_url,
+              status: row.status,
+            },
+          ]
+        : [],
+    );
+    const league = Array.isArray(tournament.league)
+      ? tournament.league[0]
+      : tournament.league;
+    tournaments = [
+      {
+        id: tournament.id,
+        name: tournament.name,
+        startDate: tournament.start_date,
+        status: tournament.status,
+        leagueName: league?.name,
+      },
+    ];
+    tournamentSummary = {
+      stages: stagesResult.count ?? 0,
+      rosterEntries: rosterResult.count ?? 0,
+      pendingRegistrations: pendingRegistrations.length,
+      approvedRegistrations: approvedRegistrations.length,
+    };
+    metrics = [
+      { label: "Registered teams", value: approvedRegistrations.length },
+      { label: "Pending registrations", value: pendingRegistrations.length },
+      { label: "Upcoming fixtures", value: counts.upcoming_fixtures },
+      { label: "Completed results", value: counts.approved_results },
+      { label: "Reviews needed", value: counts.pending_results },
     ];
   } else if (workspace.type === "league" || workspace.type === "organization") {
     let leagueIds = [workspace.id];
@@ -516,5 +689,6 @@ export async function getWorkspaceDashboard(
     athleteCareer,
     teams,
     recentActivity,
+    tournamentSummary,
   };
 }

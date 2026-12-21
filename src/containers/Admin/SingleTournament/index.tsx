@@ -1,4 +1,5 @@
 import { ErrorState } from "@/containers/Admin/components/error-state";
+import { WorkspaceOverview } from "@/containers/Admin/Workspace/workspace-overview";
 import { RostersPanel } from "@/containers/Rosters/rosters-panel";
 import { listAdminFixtures } from "@/features/fixtures/fixture.service";
 import type { AdminFixtureRow } from "@/features/fixtures/fixture.types";
@@ -18,6 +19,10 @@ import {
   listTournamentRegistrations,
 } from "@/features/tournaments/tournament.service";
 import type { RegistrationRow } from "@/features/tournaments/tournament.types";
+import {
+  getWorkspaceDashboard,
+  requireWorkspace,
+} from "@/features/workspaces/workspace.service";
 import type { CurrentUser } from "@/types/users/types";
 import { isTournamentTab } from "./components/tournament-detail.constants";
 import type {
@@ -69,11 +74,19 @@ export async function SingleTournamentDetailContainer({
   let standings: (StandingRow & { stageId: string | null })[] = [];
   let pairResults: Awaited<ReturnType<typeof getTournamentPairResults>> = [];
   let joinCode: string | null = null;
+  let workspace: Awaited<ReturnType<typeof requireWorkspace>> | null = null;
+  let dashboard: Awaited<ReturnType<typeof getWorkspaceDashboard>> | null =
+    null;
 
   try {
     // Registration counts drive the header/banner and overview, so this shared
     // dataset is loaded for every tab. Other datasets remain tab-scoped.
     registrations = await listTournamentRegistrations(tournamentId);
+
+    if (activeTab === "overview") {
+      workspace = await requireWorkspace(user, "tournament", tournamentId);
+      dashboard = await getWorkspaceDashboard(user, workspace);
+    }
 
     if (activeTab === "registrations") {
       const [code, teams] = await Promise.all([
@@ -241,27 +254,8 @@ export async function SingleTournamentDetailContainer({
       )}
 
       {activeTab === "rosters" && <RostersPanel summary={rosterSummary} />}
-      {activeTab === "overview" && (
-        <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          <div className="rounded-sm border border-white/10 bg-white/[0.02] p-4">
-            <p className="text-xs text-zs-muted">Registered teams</p>
-            <p className="mt-2 font-display text-3xl font-bold text-zs-ink">
-              {registrations.length}
-            </p>
-          </div>
-          <div className="rounded-sm border border-white/10 bg-white/[0.02] p-4">
-            <p className="text-xs text-zs-muted">Approved registrations</p>
-            <p className="mt-2 font-display text-3xl font-bold text-zs-ink">
-              {approved}
-            </p>
-          </div>
-          <div className="rounded-sm border border-white/10 bg-white/[0.02] p-4">
-            <p className="text-xs text-zs-muted">Pending registrations</p>
-            <p className="mt-2 font-display text-3xl font-bold text-zs-ink">
-              {pending}
-            </p>
-          </div>
-        </section>
+      {activeTab === "overview" && workspace && dashboard && (
+        <WorkspaceOverview workspace={workspace} data={dashboard} />
       )}
       {activeTab === "settings" && (
         <>

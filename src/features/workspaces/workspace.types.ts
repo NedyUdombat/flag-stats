@@ -13,6 +13,16 @@ export type Workspace = {
   href: string;
   inherited?: boolean;
   publicHref?: string;
+  location: string | null;
+  tournamentMeta?: {
+    format: string;
+    gender_category: string;
+    age_group: string;
+    status: string;
+  } | null;
+  athleteMeta?: {
+    primary_position: string | null;
+  } | null;
 };
 
 export type WorkspaceFixture = {
@@ -69,4 +79,10 @@ export type WorkspaceDashboardData = {
     status: string;
   }[];
   recentActivity: WorkspaceActivity[];
+  tournamentSummary?: {
+    stages: number;
+    rosterEntries: number;
+    pendingRegistrations: number;
+    approvedRegistrations: number;
+  };
 };

@@ -1,5 +1,7 @@
 import { renderTeamWorkspacePage } from "../workspace-page";
 
+export const metadata = { title: "Team Overview" };
+
 export default async function WorkspaceOverviewPage({
   params,
 }: {

@@ -1,4 +1,4 @@
-import { ArrowLeftIcon, ExternalLinkIcon, MapPinIcon } from "lucide-react";
+import { ExternalLinkIcon, MapPinIcon } from "lucide-react";
 import Link from "next/link";
 import {
   Avatar,
@@ -15,31 +15,18 @@ type Props = {
   athlete: AthleteRow;
   claimed: boolean;
   deleted: boolean;
-  canManage: boolean;
 };
 
-export function AthleteDetailHeader({
-  athlete,
-  claimed,
-  deleted,
-  canManage,
-}: Props) {
+export function AthleteDetailHeader({ athlete, claimed, deleted }: Props) {
   const location = [athlete.home_city, athlete.nationality]
     .filter(Boolean)
     .join(", ");
+
   const fallbackTint = getAthleteTint(
     athlete.id || athlete.full_name || "default",
   );
   return (
     <header className="space-y-4 sm:space-y-6">
-      <Link
-        href="/admin?tab=athletes"
-        className="group inline-flex items-center gap-2 font-sans text-[10px] font-semibold uppercase tracking-[0.14em] text-zs-muted transition-colors hover:text-accent-gold sm:text-[11px]"
-      >
-        <ArrowLeftIcon className="size-3.5 transition-transform group-hover:-translate-x-1" />
-        All Athletes
-      </Link>
-
       <div className="relative flex min-w-0 items-start gap-3 sm:items-center sm:gap-5">
         <div>
           <Avatar className="size-24 shrink-0 overflow-hidden rounded-md border border-white/10 shadow-inner">
@@ -50,7 +37,7 @@ export function AthleteDetailHeader({
             />
             <AvatarFallback
               className={cn(
-                "grid size-24 place-items-center rounded-md font-data text-2xl tracking-widest font-bold shadow-inner",
+                "grid size-24 place-items-center rounded-md font-sans text-3xl tracking-widest font-bold shadow-inner",
                 fallbackTint,
               )}
             >

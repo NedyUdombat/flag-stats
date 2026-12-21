@@ -1,6 +1,7 @@
 import {
+  ArrowRightIcon,
   ArrowUpRightIcon,
-  MapPinIcon,
+  ClipboardCheckIcon,
   TrophyIcon,
   UsersIcon,
 } from "lucide-react";
@@ -9,98 +10,14 @@ import type {
   Workspace,
   WorkspaceDashboardData,
 } from "@/features/workspaces/workspace.types";
-
-function dateLabel(value: string) {
-  return new Intl.DateTimeFormat("en-NG", {
-    dateStyle: "medium",
-    timeStyle: "short",
-    timeZone: "Africa/Lagos",
-  }).format(new Date(value));
-}
-
-function FixtureList({
-  title,
-  fixtures,
-  empty,
-  viewHref,
-  workspaceType,
-}: {
-  title: string;
-  fixtures: WorkspaceDashboardData["upcomingFixtures"];
-  empty: string;
-  viewHref: string;
-  workspaceType: Workspace["type"];
-}) {
-  return (
-    <section className="space-y-3">
-      <div className="flex items-center justify-between border-b border-zs-line pb-3">
-        <h2 className="font-display text-xl font-bold text-zs-ink">{title}</h2>
-        <Link
-          href={viewHref}
-          className="text-xs font-semibold text-accent-gold hover:underline"
-        >
-          View all
-        </Link>
-      </div>
-      {fixtures.length ? (
-        fixtures.map((fixture) => (
-          <Link
-            key={fixture.id}
-            href={
-              workspaceType === "athlete"
-                ? `/fixtures/${fixture.id}`
-                : `/admin/fixtures/${fixture.id}`
-            }
-            className="block rounded-sm border border-white/8 bg-white/[0.02] p-4 transition hover:border-accent-gold/30"
-          >
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-zs-muted">
-              <span>
-                {workspaceType === "organization"
-                  ? `${fixture.leagueName} · `
-                  : ""}
-                {fixture.tournamentName}
-              </span>
-              <span>
-                {dateLabel(fixture.scheduledAt)} ·{" "}
-                {fixture.resultStatus === "approved"
-                  ? "Verified"
-                  : fixture.fixtureStatus.replace("_", " ")}
-              </span>
-            </div>
-            <div className="mt-3 flex items-center justify-between gap-3">
-              <span className="min-w-0 flex-1 truncate font-semibold text-zs-ink">
-                {fixture.homeTeam}
-              </span>
-              <span className="font-display text-sm font-bold text-accent-gold">
-                {fixture.homeScore !== null && fixture.awayScore !== null
-                  ? `${fixture.homeScore} – ${fixture.awayScore}`
-                  : "VS"}
-              </span>
-              <span className="min-w-0 flex-1 truncate text-right font-semibold text-zs-ink">
-                {fixture.awayTeam}
-              </span>
-            </div>
-            {fixture.venue || fixture.pitch ? (
-              <p className="mt-3 flex items-center gap-1.5 text-xs text-zs-muted">
-                <MapPinIcon className="size-3.5" />
-                {[
-                  fixture.venue,
-                  fixture.pitch ? `Pitch ${fixture.pitch}` : null,
-                ]
-                  .filter(Boolean)
-                  .join(" · ")}
-              </p>
-            ) : null}
-          </Link>
-        ))
-      ) : (
-        <p className="rounded-sm border border-dashed border-white/10 px-4 py-6 text-sm text-zs-muted">
-          {empty}
-        </p>
-      )}
-    </section>
-  );
-}
+import {
+  dateLabel,
+  EmptyState,
+  FixtureList,
+  getQuickActions,
+  SectionHeading,
+  workspaceBase,
+} from "./workspace.utils";
 
 export function WorkspaceOverview({
   workspace,
@@ -109,267 +26,383 @@ export function WorkspaceOverview({
   workspace: Workspace;
   data: WorkspaceDashboardData;
 }) {
-  const isTeam = workspace.type === "team";
+  const actions = getQuickActions(workspace);
+  const base = workspaceBase(workspace.type, workspace.id);
   const isAthlete = workspace.type === "athlete";
-  const quickActions =
-    workspace.type === "team"
-      ? [
-          {
-            label: "Manage team profile",
-            href: `/admin/teams/${workspace.id}`,
-          },
-          {
-            label: "View team fixtures",
-            href: `/admin/teams/${workspace.id}/fixtures`,
-          },
-          {
-            label: "Add or manage athletes",
-            href: `/admin/teams/${workspace.id}/members`,
-          },
-        ]
-      : workspace.type === "league"
-        ? [
-            {
-              label: "Manage league profile",
-              href: `/admin/leagues/${workspace.id}`,
-            },
-            {
-              label: "Manage tournaments",
-              href: `/admin/leagues/${workspace.id}/tournaments`,
-            },
-            {
-              label: "Review results",
-              href: `/admin/leagues/${workspace.id}/reviews`,
-            },
-            {
-              label: "View fixtures",
-              href: `/admin/leagues/${workspace.id}/fixtures`,
-            },
-          ]
-        : workspace.type === "organization"
-          ? [
-              {
-                label: "Manage associated leagues",
-                href: `/admin/organizations/${workspace.id}/leagues`,
-              },
-              {
-                label: "View tournaments",
-                href: `/admin/organizations/${workspace.id}/tournaments`,
-              },
-              {
-                label: "Review results",
-                href: `/admin/organizations/${workspace.id}/reviews`,
-              },
-            ]
-          : [
-              { label: "Manage profile and privacy", href: "/account" },
-              {
-                label: "View public athlete profile",
-                href: workspace.publicHref ?? "/account",
-              },
-            ];
+  const isTournament = workspace.type === "tournament";
+  const isTeam = workspace.type === "team";
+
   return (
-    <div className="space-y-7">
-      <header className="space-y-4 border-b border-zs-line pb-6">
-        <div>
-          <p className="font-data text-[10px] uppercase tracking-[0.18em] text-accent-gold">
-            {workspace.type} workspace
-          </p>
-          <h1 className="mt-2 font-display text-4xl font-bold tracking-wide text-zs-ink">
-            {isAthlete ? "Your sporting career" : `${workspace.name} overview`}
+    <div className="space-y-8">
+      <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <div className="space-y-2">
+          <h1 className="font-sans text-2xl font-bold tracking-tight text-zs-ink">
+            {isAthlete ? "Your sporting career" : workspace.name}
           </h1>
-          <p className="mt-2 max-w-2xl text-sm text-zs-muted">
-            {isAthlete
-              ? "Your profile, teams, fixtures and verified performance record."
-              : "A live overview of activity and competition records in this workspace."}
-          </p>
         </div>
+        {workspace.location ? (
+          <p className="text-xs text-zs-muted">{workspace.location}</p>
+        ) : null}
       </header>
-      <section className="grid gap-3 [grid-template-columns:repeat(auto-fit,minmax(150px,1fr))]">
+
+      <section
+        className="grid gap-3 grid-cols-[repeat(auto-fit,minmax(145px,1fr))]"
+        aria-label="Workspace summary"
+      >
         {data.metrics.map((metric) => (
           <div
             key={metric.label}
-            className="min-w-0 rounded-sm border border-white/8 bg-white/[0.02] p-4"
+            className="min-w-0 border-b border-white/10 px-1 py-3"
           >
             <p className="text-xs text-zs-muted">{metric.label}</p>
-            <p className="mt-2 font-display text-3xl font-bold tabular-nums text-zs-ink">
+            <p className="mt-2 font-sans text-3xl font-bold tabular-nums tracking-tight text-zs-ink">
               {metric.value}
             </p>
           </div>
         ))}
       </section>
-      <section className="space-y-3">
-        <h2 className="font-display text-xl font-bold text-zs-ink">
-          Quick actions
-        </h2>
-        <div className="w-full max-w-xl rounded-sm border border-white/8 bg-white/[0.02] p-2">
-          {quickActions.map((action) => (
-            <Link
-              key={action.href}
-              href={action.href}
-              className="flex items-center justify-between gap-3 rounded-sm px-3 py-3 text-sm text-zs-ink transition hover:bg-white/5 hover:text-accent-gold"
-            >
-              {action.label}
-              <ArrowUpRightIcon className="size-3.5 shrink-0" />
-            </Link>
-          ))}
-        </div>
-      </section>
-      {data.activeTournaments.length ? (
-        <section className="space-y-3">
-          <div className="flex items-center justify-between border-b border-zs-line pb-3">
-            <h2 className="font-display text-xl font-bold text-zs-ink">
-              {isAthlete ? "Tournament participation" : "Active tournaments"}
-            </h2>
-            <Link
-              href={
-                workspace.type === "team"
-                  ? `/admin/teams/${workspace.id}?tab=tournaments`
-                  : workspace.type === "league"
-                    ? `/admin/leagues/${workspace.id}/tournaments`
+
+      <section className="grid grid-cols-1 gap-8 xl:grid-cols-[minmax(0,1fr)_350px]">
+        <div className="min-w-0 space-y-8">
+          {isTournament ? (
+            <section className="space-y-3">
+              <SectionHeading
+                title="Competition snapshot"
+                href={`${base}?tab=settings`}
+                action="Tournament settings"
+              />
+              <div className="grid gap-3 sm:grid-cols-3">
+                <div className="rounded-sm border border-white/8 p-4">
+                  <p className="text-xs text-zs-muted">Tournament status</p>
+                  <p className="mt-2 text-sm font-semibold capitalize text-zs-ink">
+                    {workspace.tournamentMeta?.status?.replaceAll("_", " ") ??
+                      "Not set"}
+                  </p>
+                </div>
+                <div className="rounded-sm border border-white/8 p-4">
+                  <p className="text-xs text-zs-muted">Format</p>
+                  <p className="mt-2 text-sm font-semibold text-zs-ink">
+                    {workspace.tournamentMeta?.format ?? "Not set"}
+                  </p>
+                </div>
+                <div className="rounded-sm border border-white/8 p-4">
+                  <p className="text-xs text-zs-muted">Category</p>
+                  <p className="mt-2 text-sm font-semibold text-zs-ink">
+                    {[
+                      workspace.tournamentMeta?.gender_category,
+                      workspace.tournamentMeta?.age_group,
+                    ]
+                      .filter(Boolean)
+                      .join(" · ") || "Not set"}
+                  </p>
+                </div>
+              </div>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="rounded-sm border border-white/8 p-4">
+                  <div className="flex items-center justify-between">
+                    <p className="text-sm font-semibold text-zs-ink">Stages</p>
+                    <span className="text-lg font-bold tabular-nums text-zs-ink">
+                      {data.tournamentSummary?.stages ?? 0}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-xs text-zs-muted">
+                    Configured competition phases
+                  </p>
+                </div>
+                <div className="rounded-sm border border-white/8 p-4">
+                  <div className="flex items-center justify-between">
+                    <p className="text-sm font-semibold text-zs-ink">
+                      Roster entries
+                    </p>
+                    <span className="text-lg font-bold tabular-nums text-zs-ink">
+                      {data.tournamentSummary?.rosterEntries ?? 0}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-xs text-zs-muted">
+                    Athletes submitted across registered teams
+                  </p>
+                </div>
+              </div>
+              {(data.tournamentSummary?.pendingRegistrations ?? 0) > 0 ? (
+                <Link
+                  href={`${base}?tab=registrations`}
+                  className="flex items-center justify-between gap-3 rounded-sm border border-accent-gold/25 bg-accent-gold/[0.04] p-3 transition hover:border-accent-gold/45"
+                >
+                  <span className="flex items-center gap-2 text-sm font-semibold text-zs-ink">
+                    <ClipboardCheckIcon className="size-4 text-accent-gold" />
+                    Registrations awaiting review
+                  </span>
+                  <span className="font-sans text-lg font-bold tabular-nums text-accent-gold">
+                    {data.tournamentSummary?.pendingRegistrations}
+                  </span>
+                </Link>
+              ) : null}
+            </section>
+          ) : null}
+
+          {!isTournament && data.activeTournaments.length ? (
+            <section className="space-y-3">
+              <SectionHeading
+                title={
+                  isAthlete
+                    ? "Tournament participation"
+                    : workspace.type === "team"
+                      ? "Tournament participation"
+                      : "Active tournaments"
+                }
+                href={
+                  workspace.type === "team"
+                    ? `${base}?tab=tournaments`
+                    : workspace.type === "league" ||
+                        workspace.type === "organization"
+                      ? `${base}/tournaments`
+                      : undefined
+                }
+              />
+              <div className="grid gap-3 md:grid-cols-2">
+                {data.activeTournaments.map((tournament) => (
+                  <Link
+                    key={tournament.id}
+                    href={`/admin/tournaments/${tournament.id}`}
+                    className="flex items-center gap-3 rounded-sm border border-white/8 p-4 transition hover:border-accent-gold/30"
+                  >
+                    <TrophyIcon className="size-5 shrink-0 text-accent-gold" />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-sm font-semibold text-zs-ink">
+                        {tournament.name}
+                      </span>
+                      <span className="text-xs text-zs-muted">
+                        {tournament.leagueName ?? tournament.status} ·{" "}
+                        {tournament.startDate || "Date TBC"}
+                      </span>
+                    </span>
+                    <ArrowUpRightIcon className="size-4 text-zs-muted" />
+                  </Link>
+                ))}
+              </div>
+            </section>
+          ) : null}
+
+          {data.teams?.length ? (
+            <section className="space-y-3">
+              <SectionHeading
+                title={isAthlete ? "Your teams" : "Participating teams"}
+                href={isAthlete ? undefined : `${base}?tab=registrations`}
+              />
+              <div className="grid gap-2 sm:grid-cols-2">
+                {data.teams.map((team) => (
+                  <div
+                    key={team.id}
+                    className="flex items-center gap-3 rounded-sm border border-white/8 p-3"
+                  >
+                    <UsersIcon className="size-4 text-zs-muted" />
+                    <span className="min-w-0 flex-1 truncate text-sm text-zs-ink">
+                      {team.name}
+                    </span>
+                    <span className="text-xs capitalize text-zs-muted">
+                      {team.status}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </section>
+          ) : null}
+
+          {data.pendingReviews.length > 0 &&
+          (workspace.type === "league" ||
+            workspace.type === "organization" ||
+            isTournament) ? (
+            <section className="space-y-3">
+              <SectionHeading
+                title="Needs attention"
+                href={
+                  workspace.type === "league"
+                    ? `${base}/reviews`
                     : workspace.type === "organization"
-                      ? `/admin/organizations/${workspace.id}/tournaments`
-                      : (workspace.publicHref ?? "/account")
+                      ? `${base}/reviews`
+                      : `${base}?tab=fixtures`
+                }
+                action="Open review queue"
+              />
+              <div className="space-y-2">
+                {data.pendingReviews.map((fixture) => (
+                  <Link
+                    key={fixture.id}
+                    href={`/admin/fixtures/${fixture.id}`}
+                    className="flex items-center justify-between gap-3 rounded-sm border border-accent-gold/20 bg-accent-gold/[0.025] p-3 transition hover:border-accent-gold/40"
+                  >
+                    <span className="min-w-0">
+                      <span className="block truncate text-sm font-semibold text-zs-ink">
+                        {fixture.homeTeam} vs {fixture.awayTeam}
+                      </span>
+                      <span className="text-xs text-zs-muted">
+                        {fixture.tournamentName}
+                      </span>
+                    </span>
+                    <span className="shrink-0 text-xs text-accent-gold">
+                      {fixture.hasOpenDispute
+                        ? "Open dispute"
+                        : "Awaiting review"}
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            </section>
+          ) : null}
+
+          <div className="grid gap-8 2xl:grid-cols-2">
+            <FixtureList
+              title={isTeam ? "Next fixture" : "Upcoming fixtures"}
+              fixtures={data.upcomingFixtures}
+              empty="No upcoming fixtures have been scheduled."
+              viewHref={
+                workspace.type === "athlete"
+                  ? `${base}/fixtures`
+                  : workspace.type === "team"
+                    ? `${base}/fixtures`
+                    : workspace.type === "league"
+                      ? `${base}/fixtures`
+                      : workspace.type === "organization"
+                        ? `${base}/fixtures`
+                        : `${base}?tab=fixtures`
               }
-              className="text-xs font-semibold text-accent-gold hover:underline"
-            >
-              View all
-            </Link>
+              workspaceType={workspace.type}
+            />
+            <FixtureList
+              title="Recent approved results"
+              fixtures={data.recentResults}
+              empty="No approved results are available yet."
+              viewHref={
+                workspace.type === "athlete"
+                  ? `${base}/results`
+                  : workspace.type === "team"
+                    ? `${base}/results`
+                    : workspace.type === "league"
+                      ? `${base}/results`
+                      : workspace.type === "organization"
+                        ? `${base}/results`
+                        : `${base}?tab=fixtures`
+              }
+              workspaceType={workspace.type}
+            />
           </div>
-          <div className="grid gap-3 md:grid-cols-2">
-            {data.activeTournaments.map((tournament) => (
-              <div
-                key={tournament.id}
-                className="flex items-center gap-3 rounded-sm border border-white/8 p-4"
-              >
-                <TrophyIcon className="size-5 text-accent-gold" />
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate font-semibold text-zs-ink">
-                    {tournament.name}
-                  </span>
-                  <span className="text-xs text-zs-muted">
-                    {tournament.leagueName ?? tournament.status} ·{" "}
-                    {tournament.startDate}
-                  </span>
-                </span>
+
+          {data.athleteCareer ? (
+            <section className="space-y-3">
+              <SectionHeading
+                title="Career statistics"
+                href={workspace.publicHref}
+              />
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                {Object.entries(data.athleteCareer).map(([key, value]) => (
+                  <div
+                    key={key}
+                    className="rounded-sm border border-white/8 p-3"
+                  >
+                    <p className="text-xs capitalize text-zs-muted">
+                      {key.replace(/[A-Z]/g, (m) => ` ${m.toLowerCase()}`)}
+                    </p>
+                    <p className="mt-1 font-sans text-2xl font-bold tabular-nums text-zs-ink">
+                      {value}
+                    </p>
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
-        </section>
-      ) : null}
-      {data.teams?.length ? (
-        <section className="space-y-3">
-          <h2 className="font-display text-xl font-bold text-zs-ink">
-            {isAthlete ? "Your teams" : "Teams"}
-          </h2>
-          <div className="grid gap-2 sm:grid-cols-2">
-            {data.teams.map((team) => (
-              <div
-                key={team.id}
-                className="flex items-center gap-3 rounded-sm border border-white/8 p-3"
-              >
-                <UsersIcon className="size-4 text-zs-muted" />
-                <span className="min-w-0 flex-1 truncate text-sm text-zs-ink">
-                  {team.name}
-                </span>
-                <span className="text-xs text-zs-muted">{team.status}</span>
-              </div>
-            ))}
-          </div>
-        </section>
-      ) : null}
-      {data.pendingReviews.length &&
-      (workspace.type === "league" || workspace.type === "organization") ? (
-        <section className="space-y-3">
-          <div className="flex items-center justify-between border-b border-zs-line pb-3">
-            <h2 className="font-display text-xl font-bold text-zs-ink">
-              Pending result reviews
+            </section>
+          ) : null}
+
+          <section className="space-y-3">
+            <SectionHeading title="Recent activity" />
+            <div className="divide-y divide-white/8 border-y border-white/8">
+              {data.recentActivity.length ? (
+                data.recentActivity.map((activity) => (
+                  <div
+                    key={activity.id}
+                    className="flex items-start justify-between gap-3 py-3"
+                  >
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium text-zs-ink">
+                        {activity.action
+                          .replaceAll(".", " ")
+                          .replaceAll("_", " ")}
+                      </p>
+                      <p className="mt-1 text-xs text-zs-muted">
+                        {activity.actorName ?? "System"} ·{" "}
+                        {activity.entityType.replaceAll("_", " ")}
+                      </p>
+                    </div>
+                    <time className="shrink-0 text-xs text-zs-muted">
+                      {dateLabel(activity.createdAt)}
+                    </time>
+                  </div>
+                ))
+              ) : (
+                <EmptyState>
+                  No recent activity has been recorded for this workspace.
+                </EmptyState>
+              )}
+            </div>
+          </section>
+        </div>
+
+        <aside className="min-w-0 space-y-3">
+          <div className="flex items-center justify-between">
+            <h2 className="font-sans text-lg font-bold text-zs-ink">
+              Quick actions
             </h2>
-            <Link
-              href={
-                workspace.type === "league"
-                  ? `/admin/leagues/${workspace.id}/reviews`
-                  : `/admin/organizations/${workspace.id}/reviews`
-              }
-              className="text-xs font-semibold text-accent-gold hover:underline"
-            >
-              Review queue
-            </Link>
+            <span className="text-xs text-zs-muted">
+              {actions.length} actions
+            </span>
           </div>
-          <div className="grid gap-2 md:grid-cols-2">
-            {data.pendingReviews.map((fixture) => (
+          <div className="space-y-1 xl:sticky xl:top-24">
+            {actions.map(({ label, description, href, Icon, primary }) => (
               <Link
-                key={fixture.id}
-                href={`/admin/fixtures/${fixture.id}`}
-                className="rounded-sm border border-accent-gold/20 bg-accent-gold/[0.025] p-3 transition hover:border-accent-gold/40"
+                key={`${label}:${href}`}
+                href={href}
+                className={`group flex items-start gap-3 rounded-sm border p-3 transition ${primary ? "border-accent-gold/35 bg-accent-gold/[0.07] hover:bg-accent-gold/[0.11]" : "border-transparent hover:border-white/8 hover:bg-white/[0.03]"}`}
               >
-                <p className="text-xs text-zs-muted">
-                  {fixture.tournamentName}
-                </p>
-                <p className="mt-1 text-sm font-semibold text-zs-ink">
-                  {fixture.homeTeam} vs {fixture.awayTeam}
-                </p>
-                <p className="mt-1 text-xs text-accent-gold">
-                  {fixture.hasOpenDispute
-                    ? "Open dispute"
-                    : "Awaiting verification"}
-                </p>
+                <span
+                  className={`mt-0.5 grid size-9 shrink-0 place-items-center rounded-sm ${primary ? "bg-accent-gold text-zs-lime-ink" : "bg-white/[0.05] text-accent-gold"}`}
+                >
+                  <Icon className="size-4" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-semibold text-zs-ink">
+                    {label}
+                  </span>
+                  <span className="mt-1 block text-xs leading-relaxed text-zs-muted">
+                    {description}
+                  </span>
+                </span>
+                <ArrowRightIcon className="mt-1 size-4 shrink-0 text-zs-muted transition group-hover:translate-x-0.5 group-hover:text-accent-gold" />
               </Link>
             ))}
           </div>
-        </section>
-      ) : null}
-      <div className="grid gap-7 xl:grid-cols-2">
-        <FixtureList
-          title={isTeam ? "Next fixture" : "Upcoming fixtures"}
-          fixtures={data.upcomingFixtures}
-          empty="No upcoming fixtures have been scheduled."
-          viewHref={
-            workspace.type === "athlete"
-              ? `/admin/athletes/${workspace.id}/fixtures`
-              : workspace.type === "team"
-                ? `/admin/teams/${workspace.id}/fixtures`
-                : workspace.type === "league"
-                  ? `/admin/leagues/${workspace.id}/fixtures`
-                  : `/admin/organizations/${workspace.id}/fixtures`
-          }
-          workspaceType={workspace.type}
-        />
-        <FixtureList
-          title="Recent approved results"
-          fixtures={data.recentResults}
-          empty="No approved results are available yet."
-          viewHref={
-            workspace.type === "athlete"
-              ? `/admin/athletes/${workspace.id}/results`
-              : workspace.type === "team"
-                ? `/admin/teams/${workspace.id}/results`
-                : workspace.type === "league"
-                  ? `/admin/leagues/${workspace.id}/results`
-                  : `/admin/organizations/${workspace.id}/results`
-          }
-          workspaceType={workspace.type}
-        />
-      </div>
-      {data.athleteCareer ? (
-        <section className="space-y-3">
-          <h2 className="font-display text-xl font-bold text-zs-ink">
-            Career statistics
-          </h2>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-            {Object.entries(data.athleteCareer).map(([key, value]) => (
-              <div key={key} className="rounded-sm border border-white/8 p-3">
-                <p className="text-xs capitalize text-zs-muted">
-                  {key.replace(/[A-Z]/g, (m) => ` ${m.toLowerCase()}`)}
-                </p>
-                <p className="mt-1 font-display text-2xl font-bold text-zs-ink">
-                  {value}
-                </p>
-              </div>
-            ))}
-          </div>
-        </section>
-      ) : null}
+          {data.pendingReviews.length ? (
+            <Link
+              href={
+                workspace.type === "league"
+                  ? `${base}/reviews`
+                  : workspace.type === "organization"
+                    ? `${base}/reviews`
+                    : `${base}?tab=fixtures`
+              }
+              className="flex items-center gap-3 rounded-sm border border-accent-gold/20 bg-accent-gold/[0.04] p-3"
+            >
+              <ClipboardCheckIcon className="size-5 text-accent-gold" />
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm font-semibold text-zs-ink">
+                  Review queue
+                </span>
+                <span className="text-xs text-zs-muted">
+                  {data.pendingReviews.length} items in this snapshot
+                </span>
+              </span>
+              <ArrowUpRightIcon className="size-4 text-zs-muted" />
+            </Link>
+          ) : null}
+        </aside>
+      </section>
     </div>
   );
 }

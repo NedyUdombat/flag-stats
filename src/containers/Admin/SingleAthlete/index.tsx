@@ -13,25 +13,11 @@ import type { CurrentUser } from "@/types/users/types";
 import { isAthleteTab } from "./components/athlete-detail.constants";
 import { AthleteDetailBanners } from "./components/athlete-detail-banners";
 import { AthleteDetailHeader } from "./components/athlete-detail-header";
+import { AthleteDetailTabs } from "./components/athlete-detail-tabs";
 import { AthleteEditView } from "./components/athlete-edit-view";
 import { AthleteProfilePanel } from "./components/athlete-profile-panel";
 import { AthleteTeamPanel } from "./components/athlete-team-panel";
 import { AthleteTournamentRosters } from "./components/athlete-tournament-rosters";
-
-function _Row({
-  label,
-  value,
-}: {
-  label: string;
-  value: string | null | undefined;
-}) {
-  return (
-    <div className="border border-zs-line px-3 py-2.5">
-      <dt className="font-data text-[11px] text-zs-muted uppercase">{label}</dt>
-      <dd className="mt-0.5 text-sm text-zs-ink">{value || "—"}</dd>
-    </div>
-  );
-}
 
 interface SingleAthleteDetailContainerProps {
   athlete: AthleteRow;
@@ -87,8 +73,8 @@ export async function SingleAthleteDetailContainer({
         athlete={athlete}
         claimed={claimed}
         deleted={athlete.deleted_at !== null}
-        canManage={canManage}
       />
+      <AthleteDetailTabs athleteId={athleteId} activeTab={activeTab} />
       <AthleteDetailBanners searchParams={searchParams} />
 
       {activeTab === "profile" && (

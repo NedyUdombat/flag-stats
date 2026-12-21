@@ -38,16 +38,9 @@ export function AthleteProfilePanel({ athlete, contact }: AthleteProfilePanel) {
   const age = athlete.date_of_birth ? ageFromDob(athlete.date_of_birth) : null;
 
   return (
-    <Panel
-      title="Profile details"
-      description={
-        athlete.visibility === "public"
-          ? "Your name, positions and stats are public. Your date of birth is shown publicly as age only."
-          : "Your profile is hidden from public pages."
-      }
-    >
+    <Panel>
       <div className="flex flex-col gap-5">
-        <div className="flex flex-col gap-3 border-t border-white/10 pt-5">
+        <div className="flex flex-col gap-3">
           <h3 className="font-sans text-sm font-bold uppercase tracking-wider text-white">
             Personal information
           </h3>

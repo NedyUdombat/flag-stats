@@ -1,11 +1,9 @@
 import { TrophyIcon } from "lucide-react";
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
+import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/features/users/user.service";
-import { requireWorkspace } from "@/features/workspaces/workspace.service";
+import { getOrganizationWorkspaceForUser } from "@/features/workspaces/workspace.service";
 import { createServerClient } from "@/lib/supabase/server";
-
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export const metadata = { title: "Organisation leagues" };
 
@@ -15,10 +13,9 @@ export default async function OrganizationLeaguesPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  if (!UUID.test(id)) notFound();
   const user = await getCurrentUser();
   if (!user) redirect("/login");
-  const organization = await requireWorkspace(user, "organization", id);
+  const organization = await getOrganizationWorkspaceForUser(user, id);
   const supabase = await createServerClient();
   const { data: leagues, error } = await supabase
     .from("leagues")

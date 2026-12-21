@@ -1,47 +1,48 @@
 import { ArrowLeftIcon, ExternalLinkIcon, MapPinIcon } from "lucide-react";
 import Link from "next/link";
-
+import {
+  Avatar,
+  AvatarFallback,
+  AvatarImage,
+} from "@/components/primitives/avatar";
 import { TeamStatusBadges } from "@/containers/Admin/Teams/components/team-badges";
 import { TeamLogo } from "@/containers/Admin/Teams/components/team-logo";
-
+import { initials } from "@/lib/display";
+import { getTeamTint } from "@/lib/tints";
+import { cn } from "@/utils/cn";
 import type { TeamDetail } from "./team-detail.types";
 
 type Props = {
   team: TeamDetail;
-  teamId: string;
   claimed: boolean;
   deleted: boolean;
   orphaned: boolean;
 };
 
-export function TeamDetailHeader({
-  team,
-  teamId,
-  claimed,
-  deleted,
-  orphaned,
-}: Props) {
+export function TeamDetailHeader({ team, claimed, deleted, orphaned }: Props) {
   const location = [team.home_city, team.country].filter(Boolean).join(", ");
 
+  const fallbackTint = getTeamTint(team.id || team.name || "default");
   return (
     <header className="space-y-4 sm:space-y-6">
-      <Link
-        href="/admin?tab=teams"
-        className="group inline-flex items-center gap-2 font-sans text-[10px] font-semibold uppercase tracking-[0.14em] text-zs-muted transition-colors hover:text-accent-gold sm:text-[11px]"
-      >
-        <ArrowLeftIcon className="size-3.5 transition-transform group-hover:-translate-x-1" />
-        All teams
-      </Link>
-
       <div className="relative flex min-w-0 items-center gap-3 sm:items-center sm:gap-5">
         {/* Team logo */}
-        <div className="shrink-0">
-          <TeamLogo
-            className={"rounded-md"}
-            name={team.name}
-            logoUrl={team.logo_url}
-            size="lg"
-          />
+        <div>
+          <Avatar className="size-24 shrink-0 overflow-hidden rounded-md border border-white/10 shadow-inner">
+            <AvatarImage
+              src={team.logo_url ?? ""}
+              alt={`${team.name ?? "User"}'s avatar`}
+              className="size-24 shrink-0 overflow-hidden rounded-md bg-black/40 object-cover"
+            />
+            <AvatarFallback
+              className={cn(
+                "grid size-24 place-items-center rounded-md font-sans text-3xl tracking-widest font-bold shadow-inner",
+                fallbackTint,
+              )}
+            >
+              {initials(team.name)}
+            </AvatarFallback>
+          </Avatar>
         </div>
 
         {/* Team information */}

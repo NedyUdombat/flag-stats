@@ -34,6 +34,7 @@ export async function renderAthleteWorkspacePage(
   const rosters = await getAthleteRosters(id);
   if (sp.mode === "edit" && canManage)
     return <AthleteEditView athleteId={id} athlete={athlete} />;
+
   return (
     <SingleAthleteDetailContainer
       rosters={rosters}

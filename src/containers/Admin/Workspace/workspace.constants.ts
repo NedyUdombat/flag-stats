@@ -1,7 +1,8 @@
 import {
+  CalendarDays,
   CalendarDaysIcon,
   LandmarkIcon,
-  LayoutGridIcon,
+  ShieldCheck,
   TrophyIcon,
   UserRoundIcon,
   UsersIcon,
@@ -73,12 +74,12 @@ export const platformTools = [
     href: "/admin/fixtures",
     label: "Fixtures & results",
     description: "Platform-wide match operations",
-    Icon: LayoutGridIcon,
+    Icon: CalendarDays,
   },
   {
     href: "/admin/verifications",
     label: "Verification",
     description: "Review and verification queues",
-    Icon: LayoutGridIcon,
+    Icon: ShieldCheck,
   },
 ];

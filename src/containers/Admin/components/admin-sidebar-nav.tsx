@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  ActivityIcon,
   BadgeCheckIcon,
   CalendarDaysIcon,
   ClipboardListIcon,
@@ -38,47 +37,48 @@ function routeFor(workspace: Workspace, section: string) {
 const navigationByType = {
   team: [
     { id: "overview", label: "Overview", Icon: LayoutDashboardIcon },
-    { id: "profile", label: "Profile", Icon: UserRoundIcon },
     { id: "tournaments", label: "Tournaments", Icon: TrophyIcon },
     { id: "rosters", label: "Rosters", Icon: ClipboardListIcon },
     { id: "members", label: "Members", Icon: UsersIcon },
     { id: "admins", label: "Admins", Icon: ShieldCheckIcon },
+    { id: "profile", label: "Profile", Icon: UserRoundIcon },
     { id: "settings", label: "Settings", Icon: SettingsIcon },
   ],
   league: [
     { id: "overview", label: "Overview", Icon: LayoutDashboardIcon },
-    { id: "profile", label: "Profile", Icon: UserRoundIcon },
     { id: "tournaments", label: "Tournaments", Icon: TrophyIcon },
+    { id: "profile", label: "Profile", Icon: UserRoundIcon },
     { id: "admins", label: "Admins", Icon: ShieldCheckIcon },
     { id: "settings", label: "Settings", Icon: SettingsIcon },
   ],
   organization: [
     { id: "overview", label: "Overview", Icon: LayoutDashboardIcon },
-    { id: "profile", label: "Profile", Icon: UserRoundIcon },
     { id: "leagues", label: "Leagues", Icon: TrophyIcon },
     { id: "tournaments", label: "Tournaments", Icon: MedalIcon },
-    { id: "fixtures", label: "Fixtures", Icon: CalendarDaysIcon },
-    { id: "results", label: "Results", Icon: ClipboardListIcon },
+    { id: "fixtures", label: "Fixtures & results", Icon: CalendarDaysIcon },
+    // { id: "results", label: "Results", Icon: ActivityIcon },
     { id: "reviews", label: "Review queue", Icon: BadgeCheckIcon },
+    { id: "profile", label: "Profile", Icon: UserRoundIcon },
   ],
   tournament: [
     { id: "overview", label: "Overview", Icon: LayoutDashboardIcon },
-    { id: "profile", label: "Profile", Icon: UserRoundIcon },
     { id: "registrations", label: "Registrations", Icon: UsersIcon },
     { id: "structure", label: "Structure", Icon: FlagIcon },
-    { id: "fixtures", label: "Fixtures", Icon: CalendarDaysIcon },
+    { id: "fixtures", label: "Fixtures & results", Icon: CalendarDaysIcon },
+    // { id: "results", label: "Results", Icon: ActivityIcon },
     { id: "standings", label: "Standings", Icon: TrophyIcon },
     { id: "rosters", label: "Rosters", Icon: ClipboardListIcon },
+    { id: "profile", label: "Profile", Icon: UserRoundIcon },
     { id: "settings", label: "Settings", Icon: SettingsIcon },
   ],
   athlete: [
     { id: "overview", label: "Overview", Icon: LayoutDashboardIcon },
     { id: "profile", label: "Profile", Icon: UserRoundIcon },
-    { id: "invitations", label: "Invitations", Icon: FileTextIcon },
     { id: "teams", label: "Teams", Icon: UsersIcon },
     { id: "tournaments", label: "Tournaments", Icon: TrophyIcon },
-    { id: "fixtures", label: "Fixtures", Icon: CalendarDaysIcon },
-    { id: "results", label: "Results", Icon: ActivityIcon },
+    { id: "fixtures", label: "Fixtures & results", Icon: CalendarDaysIcon },
+    // { id: "results", label: "Results", Icon: ActivityIcon },
+    { id: "invitations", label: "Invitations", Icon: FileTextIcon },
     { id: "settings", label: "Settings", Icon: SettingsIcon },
   ],
 } as const;
@@ -135,7 +135,7 @@ export function AdminSidebarNav({
           </span>
         )}
       </div>
-      <ul className="flex flex-col gap-1.5">
+      <ul className="flex flex-col gap-1">
         {items.map(({ id, label, Icon }) => {
           const href = routeFor(activeWorkspace, id);
           const active =
@@ -143,7 +143,7 @@ export function AdminSidebarNav({
               ? pathname === basePath(activeWorkspace)
               : pathname === href || pathname.startsWith(`${href}/`);
           return (
-            <li key={id}>
+            <li key={id} className="">
               <Link
                 href={href}
                 onClick={onNavigate}
@@ -151,7 +151,7 @@ export function AdminSidebarNav({
                 aria-current={active ? "page" : undefined}
                 title={collapsed ? label : undefined}
                 className={cn(
-                  "group flex min-h-10 items-center rounded-sm py-2.5 font-sans text-[14px] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-gold",
+                  "cursor-pointer group flex min-h-9 items-center rounded-sm py-1 font-sans text-[13px] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-gold",
                   collapsed ? "justify-center px-0" : "gap-3 px-3",
                   "[&_svg]:size-4 [&_svg]:shrink-0",
                   active

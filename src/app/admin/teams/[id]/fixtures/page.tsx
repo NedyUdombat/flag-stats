@@ -7,7 +7,7 @@ import {
 } from "@/features/workspaces/workspace.service";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-export const metadata = { title: "Workspace fixtures" };
+export const metadata = { title: "Team fixtures" };
 
 export default async function TeamWorkspaceFixturesPage({
   params,
