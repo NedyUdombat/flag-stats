@@ -152,7 +152,7 @@ export function TeamFilters({ values, showStatus }: TeamFiltersProps) {
       {hasFilters && (
         <div className="flex items-center">
           <Link
-            href="/admin/teams"
+            href="/admin?tab=teams"
             className={cn(
               buttonSecondary,
               "whitespace-nowrap font-sans text-sm min-h-10! max-h-10! font-medium text-zs-muted transition-colors hover:text-zs-ink rounded-sm",

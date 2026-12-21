@@ -63,7 +63,7 @@ export async function runCreate<T>(opts: {
   if (opts.afterCreate) await opts.afterCreate(context);
 
   revalidatePath("/account", "layout");
-  if (opts.kind === "team") revalidatePath("/admin/teams");
+  if (opts.kind === "team") revalidatePath("/admin");
   redirect(
     opts.redirectTo
       ? opts.redirectTo(context)

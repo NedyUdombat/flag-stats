@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { AdminShell } from "@/containers/Admin/components/admin-shell";
 import { getCurrentUser } from "@/features/users/user.service";
+import { listUserWorkspaces } from "@/features/workspaces/workspace.service";
 
 export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
   const user = await getCurrentUser();
@@ -8,5 +9,10 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
   if (!user) {
     redirect("/login");
   }
-  return <AdminShell user={user}>{children}</AdminShell>;
+  const workspaces = await listUserWorkspaces(user);
+  return (
+    <AdminShell user={user} workspaces={workspaces}>
+      {children}
+    </AdminShell>
+  );
 }

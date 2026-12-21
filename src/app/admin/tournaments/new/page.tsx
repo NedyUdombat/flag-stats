@@ -20,7 +20,7 @@ export default async function NewTournamentPage({
   const sp = await searchParams;
   const user = await getCurrentUser();
   if (!user) redirect("/login?next=/admin/tournaments/new");
-  if (!canCreateTournament(user)) redirect("/admin/tournaments");
+  if (!canCreateTournament(user)) redirect("/admin?tab=tournaments");
 
   const [allLeagues, options] = await Promise.all([
     listLeagueOptions(),
@@ -35,7 +35,7 @@ export default async function NewTournamentPage({
     <div className="space-y-6">
       <header>
         <nav aria-label="Breadcrumb" className="mb-2 text-sm text-zs-muted">
-          <Link href="/admin/tournaments" className="hover:text-zs-ink">
+          <Link href="/admin?tab=tournaments" className="hover:text-zs-ink">
             Tournaments
           </Link>
           <span className="mx-2" aria-hidden>
@@ -57,7 +57,7 @@ export default async function NewTournamentPage({
           action={createTournamentAction}
           options={options}
           leagues={leagues}
-          cancelHref="/admin/tournaments"
+          cancelHref="/admin?tab=tournaments"
           locked={false}
           initial={{
             leagueId: chosen?.id ?? "",

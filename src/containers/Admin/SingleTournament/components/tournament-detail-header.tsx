@@ -2,7 +2,6 @@ import {
   ArrowLeftIcon,
   BoxesLinked,
   CalendarDaysIcon,
-  PencilIcon,
   TrophyIcon,
 } from "lucide-react";
 import Link from "next/link";
@@ -32,7 +31,7 @@ export function TournamentDetailHeader({
     <header className="space-y-4 sm:space-y-6">
       {/* Back navigation */}
       <Link
-        href="/admin/tournaments"
+        href="/admin?tab=tournaments"
         className="group inline-flex items-center gap-2 font-sans text-[10px] font-semibold uppercase tracking-[0.14em] text-zs-muted transition-colors hover:text-accent-gold sm:text-[11px]"
       >
         <ArrowLeftIcon className="size-3.5 transition-transform group-hover:-translate-x-1" />
@@ -55,17 +54,6 @@ export function TournamentDetailHeader({
               <h1 className="min-w-0 wrap-break-word font-sans text-2xl font-bold uppercase leading-tight tracking-wide text-zs-ink sm:text-3xl lg:text-4xl">
                 {tournament.name}
               </h1>
-
-              {!deleted && (
-                <Link
-                  href={`/admin/tournaments/${tournamentId}?mode=edit`}
-                  aria-label="Edit tournament"
-                  title="Edit tournament"
-                  className="flex size-9 shrink-0 items-center justify-center rounded-sm border border-accent-gold/20 bg-accent-gold/10 text-accent-gold transition-colors hover:bg-accent-gold/20 md:hidden"
-                >
-                  <PencilIcon className="size-4" />
-                </Link>
-              )}
             </div>
 
             {/* Status */}
@@ -105,15 +93,6 @@ export function TournamentDetailHeader({
             >
               <BoxesLinked className="size-4 shrink-0" />
               Structure & Fixtures
-            </Link>
-
-            {/* Edit tournament */}
-            <Link
-              href={`/admin/tournaments/${tournamentId}?mode=edit`}
-              className="inline-flex min-h-12 font-data items-center justify-center gap-2 rounded-md bg-accent-gold px-5 py-3 text-center text-sm font-regular text-[#090B10] shadow-sm shadow-accent-gold/10 transition-all hover:bg-accent-gold/90 hover:shadow-accent-gold/20"
-            >
-              <PencilIcon className="size-4 shrink-0" />
-              Edit Tournament
             </Link>
 
             {/* Registration and status controls */}

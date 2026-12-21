@@ -32,7 +32,7 @@ export function QuickActions({
 
     {
       label: scope === "team" ? "Manage roster" : "Schedule a fixture",
-      href: scope === "team" ? "/admin/teams" : "/admin/fixtures",
+      href: scope === "team" ? "/admin?tab=teams" : "/admin/fixtures",
       icon: CalendarClock,
     },
 

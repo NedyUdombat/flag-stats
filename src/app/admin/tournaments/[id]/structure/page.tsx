@@ -1,10 +1,14 @@
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { StructureManagementContainer } from "@/containers/Admin/Tournaments/structure-management";
 import {
   getTournament,
   getTournamentJoinCode,
   getTournamentStages,
 } from "@/features/tournaments/tournament.service";
+import { getCurrentUser } from "@/features/users/user.service";
+import { requireWorkspace } from "@/features/workspaces/workspace.service";
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export default async function TournamentStructurePage({
   params,
@@ -12,12 +16,16 @@ export default async function TournamentStructurePage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
+  if (!UUID.test(id)) notFound();
+  const user = await getCurrentUser();
+  if (!user) redirect(`/login?next=/admin/tournaments/${id}/structure`);
+  await requireWorkspace(user, "tournament", id);
   const tournament = await getTournament(id);
-  if (!tournament) redirect("/admin/tournaments");
-
-  const stages = await getTournamentStages(id);
-  const joinCode = await getTournamentJoinCode(id);
-
+  if (!tournament) notFound();
+  const [stages, joinCode] = await Promise.all([
+    getTournamentStages(id),
+    getTournamentJoinCode(id),
+  ]);
   return (
     <StructureManagementContainer
       tournament={tournament}

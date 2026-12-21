@@ -1,52 +1,47 @@
-import {
-  ArrowLeftIcon,
-  ExternalLinkIcon,
-  MapPinIcon,
-  PencilIcon,
-} from "lucide-react";
+import { ExternalLinkIcon, MapPinIcon } from "lucide-react";
 import Link from "next/link";
-
+import {
+  Avatar,
+  AvatarFallback,
+  AvatarImage,
+} from "@/components/primitives/avatar";
 import { TeamStatusBadges } from "@/containers/Admin/Teams/components/team-badges";
-import { TeamLogo } from "@/containers/Admin/Teams/components/team-logo";
-
+import { initials } from "@/lib/display";
+import { getTeamTint } from "@/lib/tints";
+import { cn } from "@/utils/cn";
 import type { TeamDetail } from "./team-detail.types";
 
 type Props = {
   team: TeamDetail;
-  teamId: string;
   claimed: boolean;
   deleted: boolean;
   orphaned: boolean;
 };
 
-export function TeamDetailHeader({
-  team,
-  teamId,
-  claimed,
-  deleted,
-  orphaned,
-}: Props) {
+export function TeamDetailHeader({ team, claimed, deleted, orphaned }: Props) {
   const location = [team.home_city, team.country].filter(Boolean).join(", ");
 
+  const fallbackTint = getTeamTint(team.id || team.name || "default");
   return (
     <header className="space-y-4 sm:space-y-6">
-      <Link
-        href="/admin/teams"
-        className="group inline-flex items-center gap-2 font-sans text-[10px] font-semibold uppercase tracking-[0.14em] text-zs-muted transition-colors hover:text-accent-gold sm:text-[11px]"
-      >
-        <ArrowLeftIcon className="size-3.5 transition-transform group-hover:-translate-x-1" />
-        All teams
-      </Link>
-
       <div className="relative flex min-w-0 items-center gap-3 sm:items-center sm:gap-5">
         {/* Team logo */}
-        <div className="shrink-0">
-          <TeamLogo
-            className={"rounded-md"}
-            name={team.name}
-            logoUrl={team.logo_url}
-            size="lg"
-          />
+        <div>
+          <Avatar className="size-24 shrink-0 overflow-hidden rounded-md border border-white/10 shadow-inner">
+            <AvatarImage
+              src={team.logo_url ?? ""}
+              alt={`${team.name ?? "User"}'s avatar`}
+              className="size-24 shrink-0 overflow-hidden rounded-md bg-black/40 object-cover"
+            />
+            <AvatarFallback
+              className={cn(
+                "grid size-24 place-items-center rounded-md font-sans text-3xl tracking-widest font-bold shadow-inner",
+                fallbackTint,
+              )}
+            >
+              {initials(team.name)}
+            </AvatarFallback>
+          </Avatar>
         </div>
 
         {/* Team information */}
@@ -55,18 +50,6 @@ export function TeamDetailHeader({
             <h1 className="min-w-0 wrap-break-word font-sans text-2xl font-bold uppercase leading-tight tracking-wide text-zs-ink sm:text-3xl lg:text-4xl">
               {team.name}
             </h1>
-
-            {/* Mobile: Icon-only edit button */}
-            {!deleted && (
-              <Link
-                href={`/admin/teams/${teamId}?mode=edit`}
-                aria-label="Edit team"
-                title="Edit team"
-                className="flex size-9 shrink-0 items-center justify-center rounded-sm border border-accent-gold/20 bg-accent-gold/10 text-accent-gold transition-colors hover:bg-accent-gold/20 sm:hidden"
-              >
-                <PencilIcon className="size-4" />
-              </Link>
-            )}
           </div>
 
           <div className="flex flex-wrap items-center">
@@ -97,17 +80,6 @@ export function TeamDetailHeader({
             )}
           </div>
         </div>
-
-        {/* Tablet and desktop: Full edit button */}
-        {!deleted && (
-          <Link
-            href={`/admin/teams/${teamId}?mode=edit`}
-            className="hidden shrink-0 items-center justify-center gap-2 rounded-sm bg-accent-gold px-5 py-3 font-data text-xs font-normal capitalize tracking-wider text-[#090B10] transition-colors hover:bg-accent-gold/85 sm:inline-flex"
-          >
-            <PencilIcon className="size-3.5" />
-            Edit team
-          </Link>
-        )}
       </div>
     </header>
   );

@@ -1,4 +1,5 @@
 import { ErrorState } from "@/containers/Admin/components/error-state";
+import { WorkspaceOverview } from "@/containers/Admin/Workspace/workspace-overview";
 import { RostersPanel } from "@/containers/Rosters/rosters-panel";
 import { listAdminFixtures } from "@/features/fixtures/fixture.service";
 import type { AdminFixtureRow } from "@/features/fixtures/fixture.types";
@@ -14,9 +15,14 @@ import {
   getTournamentPairResults,
   getTournamentStages,
   getTournamentStandings,
+  listTournamentOptions,
   listTournamentRegistrations,
 } from "@/features/tournaments/tournament.service";
 import type { RegistrationRow } from "@/features/tournaments/tournament.types";
+import {
+  getWorkspaceDashboard,
+  requireWorkspace,
+} from "@/features/workspaces/workspace.service";
 import type { CurrentUser } from "@/types/users/types";
 import { isTournamentTab } from "./components/tournament-detail.constants";
 import type {
@@ -25,7 +31,7 @@ import type {
 } from "./components/tournament-detail.types";
 import { TournamentDetailBanners } from "./components/tournament-detail-banners";
 import { TournamentDetailHeader } from "./components/tournament-detail-header";
-import { TournamentDetailTabs } from "./components/tournament-detail-tabs";
+import { TournamentEditView } from "./components/tournament-edit-view";
 import { TournamentFixturesTab } from "./components/tournament-fixtures-tab";
 import { TournamentProfilePanel } from "./components/tournament-profile-panel";
 import { TournamentRegistrationTab } from "./components/tournament-reg-tab";
@@ -54,7 +60,7 @@ export async function SingleTournamentDetailContainer({
   const status = tournament.status as TournamentStatus;
   const activeTab = isTournamentTab(searchParams.tab)
     ? searchParams.tab
-    : "overview";
+    : "profile";
 
   let registrations: RegistrationRow[] = [];
   let availableTeams: { id: string; name: string; logoUrl?: string | null }[] =
@@ -68,11 +74,19 @@ export async function SingleTournamentDetailContainer({
   let standings: (StandingRow & { stageId: string | null })[] = [];
   let pairResults: Awaited<ReturnType<typeof getTournamentPairResults>> = [];
   let joinCode: string | null = null;
+  let workspace: Awaited<ReturnType<typeof requireWorkspace>> | null = null;
+  let dashboard: Awaited<ReturnType<typeof getWorkspaceDashboard>> | null =
+    null;
 
   try {
     // Registration counts drive the header/banner and overview, so this shared
     // dataset is loaded for every tab. Other datasets remain tab-scoped.
     registrations = await listTournamentRegistrations(tournamentId);
+
+    if (activeTab === "overview") {
+      workspace = await requireWorkspace(user, "tournament", tournamentId);
+      dashboard = await getWorkspaceDashboard(user, workspace);
+    }
 
     if (activeTab === "registrations") {
       const [code, teams] = await Promise.all([
@@ -195,9 +209,8 @@ export async function SingleTournamentDetailContainer({
         status={status}
         pending={pending}
       />
-      <TournamentDetailTabs tournamentId={tournamentId} activeTab={activeTab} />
 
-      {activeTab === "overview" && (
+      {activeTab === "profile" && (
         <TournamentProfilePanel
           tournament={tournament}
           approved={approved}
@@ -241,12 +254,24 @@ export async function SingleTournamentDetailContainer({
       )}
 
       {activeTab === "rosters" && <RostersPanel summary={rosterSummary} />}
+      {activeTab === "overview" && workspace && dashboard && (
+        <WorkspaceOverview workspace={workspace} data={dashboard} />
+      )}
       {activeTab === "settings" && (
-        <TournamentSettingsTab
-          tournament={tournament}
-          deleted={deleted}
-          user={user}
-        />
+        <>
+          {!deleted && (
+            <TournamentEditView
+              tournament={tournament}
+              user={user}
+              options={await listTournamentOptions()}
+            />
+          )}
+          <TournamentSettingsTab
+            tournament={tournament}
+            deleted={deleted}
+            user={user}
+          />
+        </>
       )}
     </div>
   );

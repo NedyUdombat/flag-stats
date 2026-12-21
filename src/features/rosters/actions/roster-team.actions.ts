@@ -97,6 +97,6 @@ export async function deleteTeamRosterAction(
   if (!res.ok) return rosterError(res.message);
   revalidatePath(`/admin/teams/${teamId}`);
   revalidatePath(`/admin/rosters/${registrationId}`);
-  revalidatePath("/admin/tournaments", "layout");
+  revalidatePath("/admin", "layout");
   return rosterOk();
 }

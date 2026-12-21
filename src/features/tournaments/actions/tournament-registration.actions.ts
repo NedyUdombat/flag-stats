@@ -58,7 +58,7 @@ export async function withdrawTournamentRegistrationAction(
   const res = await withdrawTournamentRegistration(registrationId);
   if (!res.ok) return tournamentError(res.message);
   revalidatePath(`/admin/teams/${teamId}`);
-  revalidatePath("/admin/tournaments", "layout");
+  revalidatePath("/admin", "layout");
   return tournamentOk();
 }
 

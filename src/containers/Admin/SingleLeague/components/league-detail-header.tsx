@@ -1,9 +1,4 @@
-import {
-  ArrowLeftIcon,
-  ExternalLinkIcon,
-  MapPinIcon,
-  PencilIcon,
-} from "lucide-react";
+import { ArrowLeftIcon, ExternalLinkIcon, MapPinIcon } from "lucide-react";
 import Link from "next/link";
 import { TeamStatusBadges } from "@/containers/Admin/Teams/components/team-badges";
 import { TeamLogo } from "@/containers/Admin/Teams/components/team-logo";
@@ -12,7 +7,6 @@ import type { LeagueDetail } from "./league-detail.types";
 
 type Props = {
   league: LeagueDetail;
-  leagueId: string;
   claimed: boolean;
   deleted: boolean;
   orphaned: boolean;
@@ -20,7 +14,6 @@ type Props = {
 
 export function LeagueDetailHeader({
   league,
-  leagueId,
   claimed,
   deleted,
   orphaned,
@@ -30,7 +23,7 @@ export function LeagueDetailHeader({
   return (
     <header className="space-y-4 sm:space-y-6">
       <Link
-        href="/admin/leagues"
+        href="/admin?tab=leagues"
         className="group inline-flex items-center gap-2 font-sans text-[10px] font-semibold uppercase tracking-[0.14em] text-zs-muted transition-colors hover:text-accent-gold sm:text-[11px]"
       >
         <ArrowLeftIcon className="size-3.5 transition-transform group-hover:-translate-x-1" />
@@ -54,18 +47,6 @@ export function LeagueDetailHeader({
             <h1 className="min-w-0 wrap-break-word font-sans text-2xl font-bold uppercase leading-tight tracking-wide text-zs-ink sm:text-3xl lg:text-4xl">
               {league.name}
             </h1>
-
-            {/* Mobile: Icon-only edit button */}
-            {!deleted && (
-              <Link
-                href={`/admin/leagues/${leagueId}?mode=edit`}
-                aria-label="Edit league"
-                title="Edit league"
-                className="flex size-9 shrink-0 items-center justify-center rounded-sm border border-accent-gold/20 bg-accent-gold/10 text-accent-gold transition-colors hover:bg-accent-gold/20 sm:hidden"
-              >
-                <PencilIcon className="size-4" />
-              </Link>
-            )}
           </div>
 
           <div className="flex flex-wrap items-center">
@@ -96,17 +77,6 @@ export function LeagueDetailHeader({
             )}
           </div>
         </div>
-
-        {/* Tablet and desktop: Full edit button */}
-        {!deleted && (
-          <Link
-            href={`/admin/leagues/${leagueId}?mode=edit`}
-            className="hidden shrink-0 items-center justify-center gap-2 rounded-sm bg-accent-gold px-5 py-3 font-data text-xs font-normal capitalize tracking-wider text-[#090B10] transition-colors hover:bg-accent-gold/85 sm:inline-flex"
-          >
-            <PencilIcon className="size-3.5" />
-            Edit league
-          </Link>
-        )}
       </div>
     </header>
   );

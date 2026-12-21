@@ -24,7 +24,7 @@ export function TournamentEditView({ tournament, user, options }: Props) {
     <div className="space-y-6">
       <header className="border-b border-zs-line pb-5">
         <nav aria-label="Breadcrumb" className="mb-2 text-sm text-zs-muted">
-          <Link href="/admin/tournaments" className="hover:text-zs-ink">
+          <Link href="/admin?tab=tournaments" className="hover:text-zs-ink">
             Tournaments
           </Link>
           <span className="mx-2" aria-hidden>

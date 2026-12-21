@@ -14,7 +14,7 @@ const denied = rosterError("You don't have permission to do that.");
 const isUuid = (v: string) => z.uuid().safeParse(v).success;
 const refresh = (registrationId: string) => {
   revalidatePath(`/admin/rosters/${registrationId}`);
-  revalidatePath("/admin/tournaments", "layout");
+  revalidatePath("/admin", "layout");
 };
 
 export async function reviewRosterEntryAction(

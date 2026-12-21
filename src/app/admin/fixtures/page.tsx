@@ -36,6 +36,7 @@ export default async function AdminFixturesPage({
     status?: string;
     tournament?: string;
     page?: string;
+    team?: string;
   }>;
 }) {
   const sp = await searchParams;
@@ -48,11 +49,13 @@ export default async function AdminFixturesPage({
   const tournamentId = z.uuid().safeParse(sp.tournament).success
     ? sp.tournament
     : undefined;
+  const teamId = z.uuid().safeParse(sp.team).success ? sp.team : undefined;
   const page = Math.max(1, Number(sp.page) || 1);
   const filters = {
     q,
     status: status === "all" ? undefined : status,
     tournament: tournamentId,
+    team: teamId,
   };
 
   const header = (
@@ -91,14 +94,21 @@ export default async function AdminFixturesPage({
   );
 
   const count = (s: string) =>
-    listAdminFixtures({ status: s, tournamentId, pageSize: 1 }).then(
+    listAdminFixtures({ status: s, tournamentId, teamId, pageSize: 1 }).then(
       (r) => r.total,
     );
 
   let result: listAdminFixturesResponse, stats: [number, number];
   try {
     [result, stats] = await Promise.all([
-      listAdminFixtures({ q, status, tournamentId, page, pageSize: PAGE_SIZE }),
+      listAdminFixtures({
+        q,
+        status,
+        tournamentId,
+        teamId,
+        page,
+        pageSize: PAGE_SIZE,
+      }),
       Promise.all([count("needs_result"), count("pending_verification")]),
     ]);
   } catch {
@@ -109,7 +119,7 @@ export default async function AdminFixturesPage({
       </div>
     );
   }
-  const hasFilters = Boolean(q) || status !== "all";
+  const hasFilters = Boolean(q) || status !== "all" || Boolean(teamId);
 
   return (
     <div className="space-y-6">

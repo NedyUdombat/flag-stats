@@ -71,7 +71,7 @@ export async function changePasswordAction(
           : error.code === "same_password"
             ? "Choose a password different from your current one."
             : error.code === "reauthentication_needed"
-              ? "Your project requires re-authentication to change passwords. Sign out and use “Forgot password” instead."
+              ? "Your project requires re-authentication to change passwords. Log out and use “Forgot password” instead."
               : "Could not update your password.",
     };
   }
@@ -93,7 +93,7 @@ export async function signOutOtherSessionsAction(): Promise<SettingsActionState>
     logServerError("account.signOutOthers", error);
     return {
       status: "error",
-      message: "Could not sign out your other sessions.",
+      message: "Could not Log out your other sessions.",
     };
   }
   return { status: "success", message: "Signed out of all other devices." };

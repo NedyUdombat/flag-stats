@@ -27,6 +27,17 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
 
   if (profile?.deleted_at) return null;
 
+  const organizationIds = (roleRows ?? [])
+    .filter((row) => row.role === "federation_admin" && row.organization_id)
+    .map((row) => row.organization_id as string);
+  const { data: inheritedLeagues } = organizationIds.length
+    ? await supabase
+        .from("leagues")
+        .select("id")
+        .in("organization_id", organizationIds)
+        .is("deleted_at", null)
+    : { data: [] as { id: string }[] };
+
   return {
     id: user.id,
     email: user.email ?? null,
@@ -40,5 +51,6 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
       leagueId: r.league_id,
       teamId: r.team_id,
     })),
+    inheritedLeagueIds: (inheritedLeagues ?? []).map((league) => league.id),
   };
 });

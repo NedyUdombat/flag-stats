@@ -4,6 +4,7 @@ import { AdminsPanel } from "@/containers/Admin/Teams/admins-panel";
 import { DangerZone } from "@/containers/Admin/Teams/danger-zone";
 import { MembersPanel } from "@/containers/Admin/Teams/members-panel";
 import { TeamTournamentsPanel } from "@/containers/Admin/Teams/team-tournaments-panel";
+import { WorkspaceOverview } from "@/containers/Admin/Workspace/workspace-overview";
 import { TeamRostersPanel } from "@/containers/Rosters/team-rosters-panel";
 import { listTeamRosters } from "@/features/rosters/roster.service";
 import type { TeamRosterRow } from "@/features/rosters/roster.types";
@@ -23,6 +24,10 @@ import type {
   OpenTournamentRow,
   TeamRegistrationRow,
 } from "@/features/tournaments/tournament.types";
+import {
+  getWorkspaceDashboard,
+  requireWorkspace,
+} from "@/features/workspaces/workspace.service";
 import type { CurrentUser } from "@/types/users/types";
 import { isTeamTab } from "./components/team-detail.constants";
 import type {
@@ -30,8 +35,7 @@ import type {
   TeamDetailSearchParams,
 } from "./components/team-detail.types";
 import { TeamDetailBanners } from "./components/team-detail-banners";
-import { TeamDetailHeader } from "./components/team-detail-header";
-import { TeamDetailTabs } from "./components/team-detail-tabs";
+import { TeamEditView } from "./components/team-edit-view";
 import { TeamProfilePanel } from "./components/team-profile-panel";
 
 interface SingleTeamDetailContainerProps {
@@ -65,7 +69,7 @@ export async function SingleTeamDetailContainer({
 }: SingleTeamDetailContainerProps) {
   const claimed = team.claimed_at !== null;
   const membersEnabled = claimed && !deleted;
-  const activeTab = isTeamTab(searchParams.tab) ? searchParams.tab : "overview";
+  const activeTab = isTeamTab(searchParams.tab) ? searchParams.tab : "profile";
 
   // Tab-specific data
   let invites: TeamInviteRow[] = [];
@@ -87,6 +91,14 @@ export async function SingleTeamDetailContainer({
       adminLoadError = true;
     }
   }
+
+  const workspace =
+    activeTab === "overview"
+      ? await requireWorkspace(user, "team", teamId)
+      : null;
+  const dashboard = workspace
+    ? await getWorkspaceDashboard(user, workspace)
+    : null;
 
   try {
     switch (activeTab) {
@@ -149,20 +161,20 @@ export async function SingleTeamDetailContainer({
   const orphaned = claimed && !deleted && admins.length === 0;
 
   return (
-    <div className="space-y-8">
-      <TeamDetailHeader
-        team={team}
-        teamId={teamId}
-        claimed={claimed}
-        deleted={deleted}
-        orphaned={orphaned}
-      />
-
+    <div className="">
       <TeamDetailBanners search={searchParams} orphaned={orphaned} />
 
-      <TeamDetailTabs teamId={teamId} activeTab={activeTab} />
-
-      {activeTab === "overview" && <TeamProfilePanel team={team} />}
+      {activeTab === "profile" && (
+        <TeamProfilePanel
+          team={team}
+          claimed={claimed}
+          deleted={deleted}
+          orphaned={orphaned}
+        />
+      )}
+      {activeTab === "overview" && workspace && dashboard && (
+        <WorkspaceOverview workspace={workspace} data={dashboard} />
+      )}
 
       {activeTab === "members" &&
         (membersEnabled ? (
@@ -228,13 +240,16 @@ export async function SingleTeamDetailContainer({
         ))}
 
       {activeTab === "settings" && (
-        <DangerZone
-          teamId={teamId}
-          teamName={team.name}
-          deleted={deleted}
-          hasVerifiedResults={hasVerifiedResults}
-          user={user}
-        />
+        <>
+          {!deleted && <TeamEditView team={team} />}
+          <DangerZone
+            teamId={teamId}
+            teamName={team.name}
+            deleted={deleted}
+            hasVerifiedResults={hasVerifiedResults}
+            user={user}
+          />
+        </>
       )}
     </div>
   );

@@ -63,7 +63,7 @@ export async function LeaguesAdminContainer({
             action={
               hasFilters ? (
                 <Link
-                  href="/admin/leagues"
+                  href="/admin?tab=leagues"
                   className="text-sm font-semibold text-zs-lime hover:underline"
                 >
                   Clear filters

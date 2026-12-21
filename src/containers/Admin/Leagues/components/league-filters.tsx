@@ -152,7 +152,7 @@ export function LeagueFilters({ values, showStatus }: LeagueFiltersProps) {
       {hasFilters && (
         <div className="flex items-center">
           <Link
-            href="/admin/leagues"
+            href="/admin?tab=leagues"
             className={cn(
               buttonSecondary,
               "min-h-10! max-h-10! whitespace-nowrap rounded-sm font-sans text-sm font-medium text-zs-muted transition-colors hover:text-zs-ink",

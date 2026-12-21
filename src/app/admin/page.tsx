@@ -1,31 +1,29 @@
-import { AdminDashboardContainer } from "@/containers/Admin/Home";
-import {
-  getDashboardPreviewData,
-  getDashboardScope,
-} from "@/containers/Admin/Home/data/dashboard.mock";
+import { redirect } from "next/navigation";
+import { WorkspaceLobby } from "@/containers/Admin/Workspace/workspace-lobby";
 import { getCurrentUser } from "@/features/users/user.service";
-import { canVerify } from "@/lib/permissions/verification";
+import { listUserWorkspaces } from "@/features/workspaces/workspace.service";
 
-export const metadata = {
-  title: "Admin dashboard",
-};
+export const metadata = { title: "Workspace" };
 
-export default async function AdminDashboardPage() {
+export default async function AdminDashboardPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ tab?: string }>;
+}) {
   const user = await getCurrentUser();
+  if (!user) redirect("/login");
 
-  if (!user) return null;
-
-  const scope = getDashboardScope(user);
-  const data = getDashboardPreviewData(scope);
-
-  const userCanVerify = canVerify(user);
+  const [{ tab }, workspaces] = await Promise.all([
+    searchParams,
+    listUserWorkspaces(user),
+  ]);
 
   return (
-    <AdminDashboardContainer
+    <WorkspaceLobby
+      workspaces={workspaces}
+      platformAdmin={user.platformRole === "super_admin"}
       user={user}
-      scope={scope}
-      data={data}
-      userCanVerify={userCanVerify}
+      tab={tab}
     />
   );
 }

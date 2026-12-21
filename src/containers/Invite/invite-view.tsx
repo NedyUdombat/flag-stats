@@ -80,7 +80,7 @@ export function InviteView({
       >
         <form action={signOutToInviteAction.bind(null, token)}>
           <button type="submit" className={buttonPrimary}>
-            Sign out and use the invited email
+            Log out and use the invited email
           </button>
         </form>
       </Panel>

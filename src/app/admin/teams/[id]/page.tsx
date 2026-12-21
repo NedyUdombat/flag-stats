@@ -1,11 +1,10 @@
-import { notFound, redirect } from "next/navigation";
-import { SingleTeamDetailContainer } from "@/containers/Admin/SingleTeam";
-import { TeamEditView } from "@/containers/Admin/SingleTeam/components/team-edit-view";
-import { getTeam } from "@/features/teams/team.service";
-import { getCurrentUser } from "@/features/users/user.service";
-import { canManageTeam } from "@/lib/permissions";
+import { redirect } from "next/navigation";
+import { renderTeamWorkspacePage } from "./workspace-page";
 
-type PageProps = {
+export default async function SingleTeamDetailPage({
+  params,
+  searchParams,
+}: {
   params: Promise<{ id: string }>;
   searchParams: Promise<{
     tab?: string;
@@ -13,46 +12,12 @@ type PageProps = {
     sent?: string;
     saved?: string;
     claimed?: string;
-    mode?: string;
     added?: string;
+    mode?: string;
   }>;
-};
-
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-export default async function SingleTeamDetailPage({
-  params,
-  searchParams,
-}: PageProps) {
+}) {
   const [{ id }, sp] = await Promise.all([params, searchParams]);
-
-  if (!UUID.test(id)) notFound();
-
-  const user = await getCurrentUser();
-
-  if (!user) {
-    redirect(`/login?next=/admin/teams/${id}`);
-  }
-
-  if (!canManageTeam(user, id)) notFound();
-
-  const team = await getTeam(id);
-
-  if (!team) notFound();
-
-  const deleted = team.deleted_at !== null;
-
-  if (sp.mode === "edit" && !deleted) {
-    return <TeamEditView team={team} />;
-  }
-
-  return (
-    <SingleTeamDetailContainer
-      team={team}
-      teamId={id}
-      user={user}
-      searchParams={sp}
-      deleted={deleted}
-    />
-  );
+  if (sp.tab === "overview") redirect(`/admin/teams/${id}/overview`);
+  if (sp.tab && sp.tab !== "profile") redirect(`/admin/teams/${id}/${sp.tab}`);
+  return renderTeamWorkspacePage(id, sp);
 }
