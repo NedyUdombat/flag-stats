@@ -5,19 +5,23 @@ import {
 } from "@/features/fixtures/fixture.constants";
 import { cn } from "@/utils/cn";
 
-type Tone = "lime" | "amber" | "coral" | "muted";
+type Tone = "lime" | "amber" | "coral" | "muted" | "violet";
+
 const cls = (tone: Tone) =>
   cn(
     "inline-flex items-center border px-2 py-0.5 font-data text-[11px] uppercase",
     tone === "lime" && "border-zs-lime/40 bg-zs-lime/10 text-zs-lime",
     tone === "amber" && "border-zs-amber/40 bg-zs-amber/10 text-zs-amber",
     tone === "coral" && "border-zs-coral/40 bg-zs-coral/10 text-zs-coral",
+    tone === "violet" &&
+      "border-purple-400/40 bg-purple-400/10 text-purple-400",
     tone === "muted" && "border-zs-line bg-zs-raised text-zs-muted",
   );
 
 const STATUS_TONE: Record<FixtureStatus, Tone> = {
   scheduled: "muted",
   in_progress: "amber",
+  postponed: "violet",
   completed: "lime",
   cancelled: "coral",
 };

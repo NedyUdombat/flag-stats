@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { renderAthleteWorkspacePage } from "../workspace-page";
 
-const SECTIONS = new Set(['invitations', 'teams', 'tournaments', 'settings']);
+const SECTIONS = new Set(["invitations", "teams", "tournaments", "settings"]);
 
 export default async function EntitySectionPage({
   params,

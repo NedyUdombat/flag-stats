@@ -1,4 +1,4 @@
-import { ArrowLeftIcon, ExternalLinkIcon, MapPinIcon } from "lucide-react";
+import { ExternalLinkIcon, MapPinIcon } from "lucide-react";
 import Link from "next/link";
 import {
   Avatar,
@@ -6,7 +6,6 @@ import {
   AvatarImage,
 } from "@/components/primitives/avatar";
 import { TeamStatusBadges } from "@/containers/Admin/Teams/components/team-badges";
-import { TeamLogo } from "@/containers/Admin/Teams/components/team-logo";
 import { initials } from "@/lib/display";
 import { getTeamTint } from "@/lib/tints";
 import { cn } from "@/utils/cn";

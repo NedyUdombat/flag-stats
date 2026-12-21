@@ -58,7 +58,6 @@ export async function SingleLeagueDetailContainer({
     <div className="space-y-6">
       <LeagueDetailHeader
         league={league}
-        leagueId={leagueId}
         claimed={claimed}
         deleted={deleted}
         orphaned={orphaned}

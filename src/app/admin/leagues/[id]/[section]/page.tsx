@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { renderLeagueWorkspacePage } from "../workspace-page";
 
-const SECTIONS = new Set(['admins', 'settings']);
+const SECTIONS = new Set(["admins", "settings"]);
 
 export default async function EntitySectionPage({
   params,

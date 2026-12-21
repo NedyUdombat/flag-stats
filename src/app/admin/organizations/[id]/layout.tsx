@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { redirect } from "next/navigation";
 import { OrganizationDetailTabs } from "@/containers/Admin/SingleOrganization/organization-detail-tabs";
 import { getCurrentUser } from "@/features/users/user.service";
@@ -20,13 +21,15 @@ export default async function OrganizationWorkspaceLayout({
       <header className="flex min-w-0 items-center gap-4 border-b border-zs-line pb-5">
         {organization.imageUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img
+          <Image
             src={organization.imageUrl}
             alt=""
+            width={64}
+            height={64}
             className="size-16 rounded-sm border border-white/10 object-cover"
           />
         ) : (
-          <div className="grid size-16 shrink-0 place-items-center rounded-sm border border-white/10 bg-white/[0.04] font-display text-xl font-bold text-accent-gold">
+          <div className="grid size-16 shrink-0 place-items-center rounded-sm border border-white/10 bg-white/4 font-display text-xl font-bold text-accent-gold">
             {organization.name.slice(0, 2).toUpperCase()}
           </div>
         )}

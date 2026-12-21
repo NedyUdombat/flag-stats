@@ -7,7 +7,6 @@ import type { LeagueDetail } from "./league-detail.types";
 
 type Props = {
   league: LeagueDetail;
-  leagueId: string;
   claimed: boolean;
   deleted: boolean;
   orphaned: boolean;
@@ -15,7 +14,6 @@ type Props = {
 
 export function LeagueDetailHeader({
   league,
-  leagueId,
   claimed,
   deleted,
   orphaned,
