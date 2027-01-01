@@ -27,7 +27,10 @@ const differIssue = {
 };
 
 export const CreateFixtureSchema = base
-  .extend({ tournamentId: z.uuid() })
+  .extend({
+    tournamentId: z.uuid(),
+    stageId: z.preprocess(blank, z.uuid().optional()),
+  })
   .refine(differ, differIssue);
 export const UpdateFixtureSchema = base
   .extend({
@@ -61,6 +64,7 @@ const readBase = (fd: FormData) => ({
 });
 export const readCreateFixtureForm = (fd: FormData) => ({
   tournamentId: fd.get("tournamentId"),
+  stageId: fd.get("stageId"),
   ...readBase(fd),
 });
 export const readUpdateFixtureForm = (fd: FormData) => ({

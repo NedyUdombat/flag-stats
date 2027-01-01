@@ -4,7 +4,10 @@ import { z } from "zod";
 import { EmptyState } from "@/containers/Admin/components/empty-state";
 import { FixtureForm } from "@/containers/Admin/Fixtures/fixture-form";
 import { createFixtureAction } from "@/features/fixtures/actions/fixture-manage.actions";
-import { listTournamentTeams } from "@/features/fixtures/fixture.service";
+import {
+  listTournamentStages,
+  listTournamentTeams,
+} from "@/features/fixtures/fixture.service";
 import {
   getTournament,
   listAdminTournaments,
@@ -17,7 +20,7 @@ export const metadata = { title: "New fixture" };
 export default async function NewFixturePage({
   searchParams,
 }: {
-  searchParams: Promise<{ tournament?: string }>;
+  searchParams: Promise<{ tournament?: string; stage?: string }>;
 }) {
   const sp = await searchParams;
   const user = await getCurrentUser();
@@ -86,7 +89,13 @@ export default async function NewFixturePage({
     );
   }
 
-  const teams = await listTournamentTeams(t.id);
+  const [teams, stages] = await Promise.all([
+    listTournamentTeams(t.id),
+    listTournamentStages(t.id),
+  ]);
+  const selectedStageId = stages.some((stage) => stage.id === sp.stage)
+    ? (sp.stage ?? "")
+    : "";
   return (
     <div className="space-y-6">
       {header}
@@ -104,9 +113,11 @@ export default async function NewFixturePage({
           mode="create"
           action={createFixtureAction}
           teams={teams}
+          stages={stages}
           cancelHref={`/admin/tournaments/${t.id}?tab=fixtures`}
           initial={{
             tournamentId: t.id,
+            stageId: selectedStageId,
             homeTeamId: "",
             awayTeamId: "",
             scheduledAt: "",

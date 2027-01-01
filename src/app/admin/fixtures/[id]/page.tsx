@@ -110,6 +110,7 @@ export default async function FixturePage({
           cancelHref={`/admin/fixtures/${id}`}
           initial={{
             tournamentId: f.tournament.id,
+            stageId: "",
             homeTeamId: f.home.id,
             awayTeamId: f.away.id,
             scheduledAt: isoToLagosLocal(f.scheduledAt),
@@ -181,6 +182,7 @@ export default async function FixturePage({
               >
                 {f.tournament.name}
               </Link>
+              {f.stage ? ` · ${f.stage.name}` : ""}
               {" · "}
               {fmtDateTime(f.scheduledAt)}
               {f.venue ? ` · ${f.venue}` : ""}

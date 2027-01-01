@@ -7,6 +7,7 @@ import type {
   AuditRow,
   DisputeRow,
   FixtureDetail,
+  FixtureStageOption,
   TeamOption,
   TeamRef,
 } from "./fixture.types";
@@ -35,6 +36,7 @@ export async function getFixture(id: string): Promise<FixtureDetail | null> {
     .select(
       "id, status, scheduled_at, venue, pitch, referee_name, attendance, voided_at, void_reason, " +
         "tournament:tournaments(id, name, status, league_id, league:leagues(id, name)), " +
+        "stage:tournament_stages(name, sequence_order), " +
         "home:teams!fixtures_home_team_id_fkey(id, name, slug, logo_url), " +
         "away:teams!fixtures_away_team_id_fkey(id, name, slug, logo_url), " +
         "result:results(home_score, away_score, verification_status, rejection_reason, submitted_by, submitted_at, reviewed_at)",
@@ -56,6 +58,12 @@ export async function getFixture(id: string): Promise<FixtureDetail | null> {
     attendance: row.attendance,
     voidedAt: row.voided_at,
     voidReason: row.void_reason,
+    stage: one(row.stage)
+      ? {
+          name: one(row.stage).name,
+          sequenceOrder: one(row.stage).sequence_order,
+        }
+      : null,
     tournament: {
       id: t.id,
       name: t.name,
@@ -101,6 +109,19 @@ export async function listAdminFixtures(args: {
   if (error) throw error;
   const rows: AdminFixtureRow[] = data ?? [];
   return { rows, total: Number(rows[0]?.total_count ?? 0), page, pageSize };
+}
+
+export async function listTournamentStages(
+  tournamentId: string,
+): Promise<FixtureStageOption[]> {
+  const supabase = await createServerClient();
+  const { data, error } = await supabase
+    .from("tournament_stages")
+    .select("id, name, sequence_order")
+    .eq("tournament_id", tournamentId)
+    .order("sequence_order");
+  if (error) throw error;
+  return data ?? [];
 }
 
 export async function listTournamentTeams(
@@ -167,6 +188,7 @@ async function rpcVoid(
 
 export async function createFixture(a: {
   tournamentId: string;
+  stageId?: string;
   homeTeamId: string;
   awayTeamId: string;
   scheduledAtIso: string;
@@ -177,6 +199,7 @@ export async function createFixture(a: {
   const supabase = await createServerClient();
   const { data, error } = await supabase.rpc("create_fixture", {
     p_tournament_id: a.tournamentId,
+    p_stage_id: a.stageId || undefined,
     p_home_team_id: a.homeTeamId,
     p_away_team_id: a.awayTeamId,
     p_scheduled_at: a.scheduledAtIso,

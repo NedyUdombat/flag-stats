@@ -63,6 +63,14 @@ type Standing = {
 
 const GROUP_LABELS = ["A", "B", "C", "D", "E", "F", "G", "H"];
 
+function formatFixtureDateTime(value: string) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "Date unavailable";
+
+  // Keep server and browser output identical during hydration.
+  return `${date.toISOString().slice(0, 16).replace("T", " ")} UTC`;
+}
+
 export function StructureManagementContainer({
   tournament,
   stages,
@@ -473,6 +481,15 @@ export function StructureManagementContainer({
                       )}
                     </div>
                   )}
+                <div className="mt-3">
+                  <Link
+                    href={`/admin/fixtures/new?tournament=${tournament.id}&stage=${stage.id}`}
+                    className="text-xs font-semibold text-zs-coral hover:underline"
+                  >
+                    Schedule a fixture in this stage
+                  </Link>
+                </div>
+
                 {stage.stage_type === "knockout" &&
                   stage.sequence_order === 1 && (
                     <p className="mt-2 text-xs text-zs-muted">
@@ -539,7 +556,7 @@ export function StructureManagementContainer({
                               {fixture.match_no
                                 ? ` · Match ${fixture.match_no}`
                                 : ""}
-                              {` · ${new Date(fixture.scheduled_at).toLocaleString()}`}
+                              {` · ${formatFixtureDateTime(fixture.scheduled_at)}`}
                               {fixture.venue ? ` · ${fixture.venue}` : ""}
                               {fixture.pitch ? ` · ${fixture.pitch}` : ""}
                             </p>

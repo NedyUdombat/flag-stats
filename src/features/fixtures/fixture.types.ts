@@ -27,6 +27,7 @@ export type FixtureDetail = {
   attendance: number | null;
   voidedAt: string | null;
   voidReason: string | null;
+  stage: { name: string; sequenceOrder: number } | null;
   tournament: {
     id: string;
     name: string;
@@ -56,6 +57,11 @@ export type DisputeRow = {
   team: { id: string; name: string } | null;
 };
 export type TeamOption = { id: string; name: string };
+export type FixtureStageOption = {
+  id: string;
+  name: string;
+  sequence_order: number;
+};
 
 export interface listAdminFixturesResponse {
   total: number;

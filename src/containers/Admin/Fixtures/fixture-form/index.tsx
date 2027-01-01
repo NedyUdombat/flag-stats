@@ -7,12 +7,14 @@ import { buttonPrimary, buttonSecondary } from "@/containers/Account/styles";
 import { fieldClass, labelClass } from "@/containers/Admin/Teams/styles";
 import type {
   FixtureActionState,
+  FixtureStageOption,
   TeamOption,
 } from "@/features/fixtures/fixture.types";
 import { useFixtureForm } from "./use-fixture-form";
 
 export interface FixtureFormInitial {
   tournamentId: string;
+  stageId: string;
   homeTeamId: string;
   awayTeamId: string;
   scheduledAt: string;
@@ -29,6 +31,7 @@ interface Props {
     fd: FormData,
   ) => Promise<FixtureActionState>;
   teams: TeamOption[];
+  stages?: FixtureStageOption[];
   initial: FixtureFormInitial;
   teamsLocked?: boolean;
   cancelHref: string;
@@ -66,6 +69,7 @@ export function FixtureForm({
   mode,
   action,
   teams,
+  stages = [],
   initial,
   teamsLocked = false,
   cancelHref,
@@ -125,6 +129,28 @@ export function FixtureForm({
           {team("awayTeamId", "Away team")}
         </div>
       </Panel>
+      {mode === "create" && stages.length > 0 && (
+        <Panel
+          title="Competition stage"
+          description="Attach this fixture to the correct tournament stage. Leave unassigned only when the tournament has no configured stage requirement."
+        >
+          <Field id="fx-stageId" label="Stage" error={err.stageId}>
+            <select
+              id="fx-stageId"
+              name="stageId"
+              defaultValue={initial.stageId}
+              className={fieldClass}
+            >
+              <option value="">No stage</option>
+              {stages.map((stage) => (
+                <option key={stage.id} value={stage.id}>
+                  {stage.sequence_order}. {stage.name}
+                </option>
+              ))}
+            </select>
+          </Field>
+        </Panel>
+      )}
       <Panel
         title="Schedule"
         description="Times are in West Africa Time (Lagos)."

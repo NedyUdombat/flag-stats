@@ -51,6 +51,7 @@ export async function createFixtureAction(
   const v = parsed.data;
   const res = await createFixture({
     tournamentId: v.tournamentId,
+    stageId: v.stageId,
     homeTeamId: v.homeTeamId,
     awayTeamId: v.awayTeamId,
     scheduledAtIso: lagosLocalToIso(v.scheduledAt),
