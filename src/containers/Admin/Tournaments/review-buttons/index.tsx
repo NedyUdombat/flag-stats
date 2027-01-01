@@ -10,6 +10,8 @@ interface Props {
   mode: "pending" | "approved";
   canApprove: boolean;
   removeLabel?: string;
+  /** Require an auditable reason when rejecting a fixture result. */
+  requireReason?: boolean;
 }
 
 export function ReviewButtons({
@@ -17,9 +19,10 @@ export function ReviewButtons({
   mode,
   canApprove,
   removeLabel = "Remove team",
+  requireReason = false,
 }: Props) {
   const { pending, error, rejecting, setRejecting, reason, setReason, run } =
-    useReviewButtons(review);
+    useReviewButtons(review, requireReason);
   return (
     <div className="flex flex-col items-end gap-2">
       {!rejecting ? (
@@ -49,14 +52,16 @@ export function ReviewButtons({
             value={reason}
             onChange={(e) => setReason(e.target.value)}
             maxLength={300}
-            placeholder="Reason (optional)"
+            placeholder={
+              requireReason ? "Reason (required)" : "Reason (optional)"
+            }
             aria-label="Reason"
             className={`${fieldClass} w-56`}
           />
           <button
             type="button"
             onClick={() => run(false)}
-            disabled={pending}
+            disabled={pending || (requireReason && reason.trim().length < 3)}
             className={buttonDanger}
           >
             {pending

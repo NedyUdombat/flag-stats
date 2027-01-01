@@ -236,6 +236,12 @@ export default async function FixturePage({
           Results can be submitted once the tournament is in progress.
         </Banner>
       )}
+      {disputes.some((dispute) => dispute.status === "open") && (
+        <Banner tone="warn">
+          This fixture has an open dispute. Resolve every open dispute before
+          approving the submitted result.
+        </Banner>
+      )}
       {result?.status === "rejected" && (
         <Banner tone="warn">
           The last result was rejected
@@ -254,10 +260,17 @@ export default async function FixturePage({
       >
         <div className="space-y-5">
           {result && (
-            <p className="font-display text-5xl leading-none font-bold text-zs-ink tabular-nums">
-              {result.homeScore} <span className="text-zs-muted">–</span>{" "}
-              {result.awayScore}
-            </p>
+            <>
+              <p className="font-display text-5xl leading-none font-bold text-zs-ink tabular-nums">
+                {result.homeScore} <span className="text-zs-muted">–</span>{" "}
+                {result.awayScore}
+              </p>
+              {result.status === "rejected" && result.rejectionReason && (
+                <p className="text-sm text-zs-coral">
+                  Rejection reason: {result.rejectionReason}
+                </p>
+              )}
+            </>
           )}
 
           {canEditResult && (
@@ -281,7 +294,10 @@ export default async function FixturePage({
               <ReviewButtons
                 review={verifyResultAction.bind(null, id)}
                 mode="pending"
-                canApprove
+                canApprove={
+                  !disputes.some((dispute) => dispute.status === "open")
+                }
+                requireReason
               />
             </div>
           )}

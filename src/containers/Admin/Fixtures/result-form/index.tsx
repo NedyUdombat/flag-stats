@@ -27,7 +27,7 @@ export function ResultForm({
   submitLabel,
   withReason = false,
 }: Props) {
-  const f = useResultForm(initial, action);
+  const f = useResultForm(initial, action, withReason);
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-end gap-3">
@@ -63,7 +63,7 @@ export function ResultForm({
         {withReason && (
           <div className="min-w-56 flex-1">
             <label htmlFor="rs-reason" className={labelClass}>
-              Reason for the correction
+              Reason for the correction (3–300 characters)
             </label>
             <input
               id="rs-reason"

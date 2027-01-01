@@ -5,13 +5,22 @@ import type { TournamentActionState } from "@/features/tournaments/tournament.ty
 
 export function useReviewButtons(
   review: (approve: boolean, reason: string) => Promise<TournamentActionState>,
+  requireReason = false,
 ) {
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [rejecting, setRejecting] = useState(false);
   const [reason, setReason] = useState("");
 
-  const run = (approve: boolean) =>
+  const run = (approve: boolean) => {
+    if (
+      !approve &&
+      requireReason &&
+      (reason.trim().length < 3 || reason.trim().length > 300)
+    ) {
+      setError("Enter a rejection reason between 3 and 300 characters.");
+      return;
+    }
     startTransition(async () => {
       setError(null);
       const res = await review(approve, reason);
@@ -22,5 +31,6 @@ export function useReviewButtons(
         setReason("");
       }
     });
+  };
   return { pending, error, rejecting, setRejecting, reason, setReason, run };
 }

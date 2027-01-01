@@ -1,4 +1,5 @@
-import { ClipboardCheckIcon } from "lucide-react";
+import { ArrowUpRightIcon, ClipboardCheckIcon } from "lucide-react";
+import Link from "next/link";
 
 import { AdminPagination } from "@/containers/Admin/components/admin-pagination";
 import { EmptyState } from "@/containers/Admin/components/empty-state";
@@ -49,13 +50,18 @@ export async function FixtureResultVerificationContainer({ page }: Props) {
         <table className="w-full min-w-190 border-collapse border border-zs-line bg-zs-panel text-zs-ink">
           <thead>
             <tr>
-              {["Match", "Submitted score", "Submitted", "Flags", ""].map(
-                (heading) => (
-                  <th key={heading} scope="col" className={th}>
-                    {heading}
-                  </th>
-                ),
-              )}
+              {[
+                "Match",
+                "Submitted score",
+                "Review state",
+                "Submitted",
+                "Flags",
+                "",
+              ].map((heading) => (
+                <th key={heading} scope="col" className={th}>
+                  {heading}
+                </th>
+              ))}
             </tr>
           </thead>
 
@@ -72,10 +78,30 @@ export async function FixtureResultVerificationContainer({ page }: Props) {
                 </td>
 
                 <td className={`${td} font-data text-lg tabular-nums`}>
-                  {row.result_status === "pending" ? (
+                  {row.result_status === "pending" ||
+                  row.result_status === "approved" ? (
                     `${row.home_score} – ${row.away_score}`
                   ) : (
-                    <span className="text-zs-muted">—</span>
+                    <span className="text-zs-muted">No score</span>
+                  )}
+                </td>
+
+                <td className={td}>
+                  <span
+                    className={`font-data text-xs uppercase ${
+                      row.result_status === "pending"
+                        ? "text-zs-amber"
+                        : row.result_status === "approved"
+                          ? "text-zs-lime"
+                          : "text-zs-muted"
+                    }`}
+                  >
+                    {row.result_status ?? "Dispute only"}
+                  </span>
+                  {row.open_disputes > 0 && (
+                    <span className="mt-1 block text-xs text-zs-amber">
+                      Dispute needs attention
+                    </span>
                   )}
                 </td>
 
@@ -92,11 +118,32 @@ export async function FixtureResultVerificationContainer({ page }: Props) {
                 </td>
 
                 <td className={`${td} text-right`}>
-                  <ReviewButtons
-                    review={verifyResultAction.bind(null, row.fixture_id)}
-                    mode="pending"
-                    canApprove
-                  />
+                  {row.result_status === "pending" ? (
+                    <div className="flex flex-col items-end gap-2">
+                      <ReviewButtons
+                        review={verifyResultAction.bind(null, row.fixture_id)}
+                        mode="pending"
+                        canApprove={row.open_disputes === 0}
+                        requireReason
+                      />
+                      {row.open_disputes > 0 && (
+                        <Link
+                          href={`/admin/fixtures/${row.fixture_id}`}
+                          className="font-data text-[11px] uppercase text-zs-muted underline underline-offset-4 hover:text-zs-coral"
+                        >
+                          Resolve dispute
+                        </Link>
+                      )}
+                    </div>
+                  ) : (
+                    <Link
+                      href={`/admin/fixtures/${row.fixture_id}`}
+                      className="inline-flex items-center gap-1 font-data text-xs uppercase text-zs-ink underline decoration-zs-line underline-offset-4 hover:text-zs-coral"
+                    >
+                      Review fixture{" "}
+                      <ArrowUpRightIcon className="size-3.5" aria-hidden />
+                    </Link>
+                  )}
                 </td>
               </tr>
             ))}

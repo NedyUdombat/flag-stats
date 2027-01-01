@@ -13,6 +13,7 @@ export function useResultForm(
     away: number,
     reason: string,
   ) => Promise<FixtureActionState>,
+  requireReason = false,
 ) {
   const [home, setHome] = useState(initial.home?.toString() ?? "");
   const [away, setAway] = useState(initial.away?.toString() ?? "");
@@ -22,13 +23,24 @@ export function useResultForm(
   );
   const [pending, startTransition] = useTransition();
 
-  const submit = () =>
+  const submit = () => {
+    if (
+      requireReason &&
+      (reason.trim().length < 3 || reason.trim().length > 300)
+    ) {
+      setState({
+        status: "error",
+        message: "Enter a correction reason between 3 and 300 characters.",
+      });
+      return;
+    }
     startTransition(async () => {
       const num = (v: string) => (v.trim() === "" ? Number.NaN : Number(v));
       const res = await action(num(home), num(away), reason);
       setState(res);
       if (res.status === "success") setReason("");
     });
+  };
   return {
     home,
     setHome,
