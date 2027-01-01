@@ -86,9 +86,12 @@ export function LeagueHubSection({
                 <span className="rounded-md bg-white/10 px-3 py-1.5 text-white uppercase font-bold tracking-wider">
                   Rosters ({filteredTeams.length})
                 </span>
-                <span className="rounded-md bg-transparent px-3 py-1.5 text-white/40 uppercase tracking-wider cursor-not-allowed">
-                  Fixtures (Soon)
-                </span>
+                <Link
+                  href={`/tournaments/${activeTournament.slug}`}
+                  className="rounded-md bg-brand-lime/10 px-3 py-1.5 text-brand-lime uppercase tracking-wider transition hover:bg-brand-lime/20"
+                >
+                  View tournament
+                </Link>
               </div>
             </div>
 

@@ -61,7 +61,7 @@ export async function getLeagueFixtures({
       pitch,
       status,
       tournament_id,
-      tournament:tournaments!inner(id, name, league_id),
+      tournament:tournaments!inner(id, name, league_id, visibility, status, deleted_at),
       home_team:teams!fixtures_home_team_id_fkey(id, name, slug, logo_url),
       away_team:teams!fixtures_away_team_id_fkey(id, name, slug, logo_url),
       results(
@@ -70,6 +70,9 @@ export async function getLeagueFixtures({
         verification_status
       )
     `)
+    .eq("tournament.visibility", "public")
+    .neq("tournament.status", "draft")
+    .is("tournament.deleted_at", null)
     .order("scheduled_at", { ascending: false });
 
   if (tournamentId) {
@@ -155,21 +158,20 @@ export async function getLeagueFixtures({
 
 export async function getFixturesHeroStats() {
   const supabase = await createServerClient();
-  const [fixturesRes, tourneyRes] = await Promise.all([
+  const [{ count: tourneyCount }, fixtures] = await Promise.all([
     supabase
-      .from("fixtures")
-      .select("id, status", { count: "exact", head: true }),
-    supabase.from("tournaments").select("id", { count: "exact", head: true }),
+      .from("tournaments")
+      .select("id", { count: "exact", head: true })
+      .eq("visibility", "public")
+      .neq("status", "draft")
+      .is("deleted_at", null),
+    getLeagueFixtures({}),
   ]);
 
-  const fixtures = await getLeagueFixtures({});
-  const scheduledCount = fixtures.filter(
-    (f) => f.status === "scheduled",
-  ).length;
-
   return {
-    scheduledCount,
-    totalFixtures: fixturesRes.count ?? 0,
-    activeTournaments: tourneyRes.count ?? 0,
+    scheduledCount: fixtures.filter((fixture) => fixture.status === "scheduled")
+      .length,
+    totalFixtures: fixtures.length,
+    activeTournaments: tourneyCount ?? 0,
   };
 }

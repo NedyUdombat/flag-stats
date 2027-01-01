@@ -45,7 +45,7 @@ const METRICS: StatKey[] = [
 
 export async function getFixtureGameCentre(fixtureId: string) {
   const supabase = await createServerClient();
-  const fixture = await getFixture(fixtureId);
+  const fixture = await getFixture(fixtureId, { publicOnly: true });
   if (!fixture) return null;
 
   // The public view contains approved lines only and itself enforces completed,

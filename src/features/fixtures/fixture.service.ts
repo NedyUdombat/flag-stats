@@ -29,13 +29,16 @@ const teamRef = (
 ): TeamRef | null =>
   t ? { id: t.id, name: t.name, slug: t.slug, logoUrl: t.logo_url } : null;
 
-export async function getFixture(id: string): Promise<FixtureDetail | null> {
+export async function getFixture(
+  id: string,
+  options: { publicOnly?: boolean } = {},
+): Promise<FixtureDetail | null> {
   const supabase = await createServerClient();
   const { data } = await supabase
     .from("fixtures")
     .select(
       "id, status, scheduled_at, venue, pitch, referee_name, attendance, voided_at, void_reason, " +
-        "tournament:tournaments(id, name, status, league_id, league:leagues(id, name)), " +
+        "tournament:tournaments(id, name, status, league_id, visibility, deleted_at, league:leagues(id, name)), " +
         "stage:tournament_stages(name, sequence_order), " +
         "home:teams!fixtures_home_team_id_fkey(id, name, slug, logo_url), " +
         "away:teams!fixtures_away_team_id_fkey(id, name, slug, logo_url), " +
@@ -47,7 +50,18 @@ export async function getFixture(id: string): Promise<FixtureDetail | null> {
   const row = data as unknown as Record<string, any> | null;
   const t = one(row?.tournament);
   if (!row || !t) return null;
+  if (
+    options.publicOnly &&
+    (t.visibility !== "public" ||
+      t.status === "draft" ||
+      t.deleted_at !== null ||
+      row.voided_at !== null ||
+      row.status === "cancelled")
+  )
+    return null;
   const r = one(row.result);
+  const visibleResult =
+    options.publicOnly && r?.verification_status !== "approved" ? null : r;
   return {
     id: row.id,
     status: row.status,
@@ -73,15 +87,15 @@ export async function getFixture(id: string): Promise<FixtureDetail | null> {
     },
     home: teamRef(one(row.home)),
     away: teamRef(one(row.away)),
-    result: r
+    result: visibleResult
       ? {
-          homeScore: r.home_score,
-          awayScore: r.away_score,
-          status: r.verification_status,
-          rejectionReason: r.rejection_reason,
-          submittedBy: r.submitted_by,
-          submittedAt: r.submitted_at,
-          reviewedAt: r.reviewed_at,
+          homeScore: visibleResult.home_score,
+          awayScore: visibleResult.away_score,
+          status: visibleResult.verification_status,
+          rejectionReason: visibleResult.rejection_reason,
+          submittedBy: visibleResult.submitted_by,
+          submittedAt: visibleResult.submitted_at,
+          reviewedAt: visibleResult.reviewed_at,
         }
       : null,
   };

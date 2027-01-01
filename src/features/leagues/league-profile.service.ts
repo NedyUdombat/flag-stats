@@ -161,9 +161,13 @@ export async function getLeagueTeams(leagueId: string): Promise<LeagueTeam[]> {
     .select(`
       tournament_id,
       team:teams(id, name, slug, logo_url, primary_color, home_city, verified),
-      tournament:tournaments!inner(league_id)
+      tournament:tournaments!inner(league_id, visibility, status, deleted_at)
     `)
-    .eq("tournaments.league_id", leagueId);
+    .eq("tournaments.league_id", leagueId)
+    .eq("tournaments.visibility", "public")
+    .neq("tournaments.status", "draft")
+    .is("tournaments.deleted_at", null)
+    .eq("status", "approved");
 
   if (error || !data) {
     if (error) logServerError("leagueProfile.teams", error);
@@ -212,6 +216,9 @@ export async function getLeagueTournaments(
     .from("tournaments")
     .select("id, name, slug, season, status, start_date")
     .eq("league_id", leagueId)
+    .eq("visibility", "public")
+    .neq("status", "draft")
+    .is("deleted_at", null)
     .order("start_date", { ascending: false });
 
   if (error || !data) {
