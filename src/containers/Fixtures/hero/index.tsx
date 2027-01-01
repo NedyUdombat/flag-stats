@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { CalendarIcon } from "@/components/icons";
 import { getFixturesHeroStats } from "@/features/fixtures/fixtures-public.service";
 
@@ -30,6 +31,18 @@ export async function FixturesHero() {
             Every scheduled fixture, live match broadcast, and completed result
             across flag football circuits on the platform.
           </p>
+        </div>
+
+        <div className="mt-7 flex flex-wrap gap-3">
+          <Link
+            href="/fixtures/calendar.ics"
+            className="inline-flex min-h-10 items-center gap-2 rounded-sm border border-accent-gold/40 bg-accent-gold/10 px-4 text-xs font-semibold uppercase tracking-wider text-accent-gold transition hover:bg-accent-gold/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-gold focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+          >
+            <CalendarIcon className="size-4" /> Subscribe to calendar
+          </Link>
+          <span className="self-center text-xs text-white/45">
+            Includes published fixtures and schedule updates.
+          </span>
         </div>
 
         <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3">

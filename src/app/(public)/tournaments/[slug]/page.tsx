@@ -81,6 +81,32 @@ export default async function PublicTournamentPage({
               {tournament.description}
             </p>
           )}
+          <div className="mt-6 flex flex-wrap gap-3">
+            <Link
+              href={`/fixtures/calendar.ics?tournament=${encodeURIComponent(tournament.id)}`}
+              className="inline-flex min-h-9 items-center gap-2 rounded-md border border-brand-lime/35 bg-brand-lime/10 px-3 text-[10px] font-mono font-bold uppercase tracking-wider text-brand-lime transition hover:bg-brand-lime/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-lime"
+            >
+              <CalendarDays className="size-3.5" /> Add fixtures to calendar
+            </Link>
+            <a
+              href="#fixtures"
+              className="inline-flex min-h-9 items-center rounded-md border border-white/15 px-3 text-[10px] font-mono uppercase tracking-wider text-white/65 transition hover:border-white/35 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-lime"
+            >
+              View fixtures
+            </a>
+            <a
+              href="#standings"
+              className="inline-flex min-h-9 items-center rounded-md border border-white/15 px-3 text-[10px] font-mono uppercase tracking-wider text-white/65 transition hover:border-white/35 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-lime"
+            >
+              Standings
+            </a>
+            <a
+              href="#bracket"
+              className="inline-flex min-h-9 items-center rounded-md border border-white/15 px-3 text-[10px] font-mono uppercase tracking-wider text-white/65 transition hover:border-white/35 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-lime"
+            >
+              Bracket
+            </a>
+          </div>
           <div className="mt-6 flex flex-wrap gap-x-6 gap-y-3 text-xs text-white/60">
             <span className="inline-flex items-center gap-2">
               <CalendarDays className="size-4 text-brand-lime" />
@@ -149,7 +175,7 @@ export default async function PublicTournamentPage({
                 <Link
                   key={fixture.id}
                   href={`/fixtures/${fixture.id}`}
-                  className="grid gap-3 border-b border-white/10 bg-neutral-950/60 p-4 last:border-0 hover:bg-white/4 sm:grid-cols-[1fr_auto] sm:items-center"
+                  className="grid gap-3 border-b border-white/10 bg-neutral-950/60 p-4 last:border-0 hover:bg-white/[0.04] sm:grid-cols-[1fr_auto] sm:items-center"
                 >
                   <div>
                     <div className="mb-2 flex flex-wrap items-center gap-2 font-mono text-[10px] uppercase text-white/40">
@@ -205,8 +231,8 @@ export default async function PublicTournamentPage({
                     {group.group ? ` · Group ${group.group}` : ""}
                   </h3>
                   <div className="overflow-x-auto rounded-xl border border-white/10">
-                    <table className="w-full min-w-155 text-left text-xs">
-                      <thead className="bg-white/4 font-mono uppercase text-white/45">
+                    <table className="w-full min-w-[620px] text-left text-xs">
+                      <thead className="bg-white/[0.04] font-mono uppercase text-white/45">
                         <tr>
                           {[
                             "#",
@@ -370,7 +396,7 @@ function SectionHeading({
 }
 function EmptyState({ text }: { text: string }) {
   return (
-    <div className="rounded-xl border border-dashed border-white/15 bg-white/2 px-5 py-8 text-center text-sm text-white/45">
+    <div className="rounded-xl border border-dashed border-white/15 bg-white/[0.02] px-5 py-8 text-center text-sm text-white/45">
       {text}
     </div>
   );

@@ -94,91 +94,94 @@ export function FixturesList({
                       });
 
                       return (
-                        <Link
+                        <div
                           key={f.id}
-                          href={`/fixtures/${f.id}`}
-                          className="mt-1 text-[10px] font-semibold uppercase tracking-wide text-brand-lime no-underline"
+                          className="grid grid-cols-12 items-center rounded-xl border border-white/10 bg-white/2 p-4 sm:p-5 hover:border-white/20 transition-all shadow-sm gap-2"
                         >
-                          <div
-                            key={f.id}
-                            className="grid grid-cols-12 items-center rounded-xl border border-white/10 bg-white/2 p-4 sm:p-5 hover:border-white/20 transition-all shadow-sm gap-2"
-                          >
-                            <div className="col-span-3 sm:col-span-2 flex flex-col items-start justify-center font-mono">
-                              <span className="text-[11px] text-white/40 uppercase font-medium">
-                                {dayOfWeek}
-                              </span>
-                              <span className="text-2xl sm:text-3xl font-black text-white leading-none my-0.5">
-                                {dayNum}
-                              </span>
-                              <span className="text-[11px] text-white/40 uppercase font-medium">
-                                {monthShort}
-                              </span>
+                          <div className="col-span-3 sm:col-span-2 flex flex-col items-start justify-center font-mono">
+                            <span className="text-[11px] text-white/40 uppercase font-medium">
+                              {dayOfWeek}
+                            </span>
+                            <span className="text-2xl sm:text-3xl font-black text-white leading-none my-0.5">
+                              {dayNum}
+                            </span>
+                            <span className="text-[11px] text-white/40 uppercase font-medium">
+                              {monthShort}
+                            </span>
+                          </div>
+
+                          <div className="col-span-6 sm:col-span-7 flex items-center justify-center gap-2 sm:gap-4">
+                            <div className="flex-1 flex items-center justify-end gap-2.5 text-right truncate">
+                              <Link
+                                href={`/teams/${f.homeTeam.slug}`}
+                                className="font-display text-sm sm:text-base font-bold text-white uppercase hover:text-brand-lime truncate"
+                              >
+                                {f.homeTeam.name}
+                              </Link>
+                              <Avatar className="size-8 sm:size-10 shrink-0 rounded-full border border-white/10 bg-neutral-900">
+                                <AvatarImage
+                                  src={f.homeTeam.logoUrl ?? ""}
+                                  alt={f.homeTeam.name}
+                                />
+                                <AvatarFallback className="font-display text-[10px] text-white font-bold">
+                                  {initials(f.homeTeam.name)}
+                                </AvatarFallback>
+                              </Avatar>
                             </div>
 
-                            <div className="col-span-6 sm:col-span-7 flex items-center justify-center gap-2 sm:gap-4">
-                              <div className="flex-1 flex items-center justify-end gap-2.5 text-right truncate">
-                                <Link
-                                  href={`/teams/${f.homeTeam.slug}`}
-                                  className="font-display text-sm sm:text-base font-bold text-white uppercase hover:text-brand-lime truncate"
-                                >
-                                  {f.homeTeam.name}
-                                </Link>
-                                <Avatar className="size-8 sm:size-10 shrink-0 rounded-full border border-white/10 bg-neutral-900">
-                                  <AvatarImage
-                                    src={f.homeTeam.logoUrl ?? ""}
-                                    alt={f.homeTeam.name}
-                                  />
-                                  <AvatarFallback className="font-display text-[10px] text-white font-bold">
-                                    {initials(f.homeTeam.name)}
-                                  </AvatarFallback>
-                                </Avatar>
-                              </div>
-
-                              <div className="shrink-0 flex flex-col items-center justify-center min-w-17.5 sm:min-w-22.5">
-                                {f.score ? (
-                                  <div className="rounded-lg bg-neutral-900 px-3 py-1.5 border border-white/10 font-mono text-base sm:text-lg font-black text-white tracking-widest text-center">
-                                    {f.score.home} - {f.score.away}
-                                  </div>
-                                ) : (
-                                  <div className="rounded-lg bg-neutral-900 px-3 py-1 border border-white/10 font-mono text-xs font-bold text-white/50 uppercase">
-                                    VS
-                                  </div>
-                                )}
-                              </div>
-
-                              <div className="flex-1 flex items-center justify-start gap-2.5 text-left truncate">
-                                <Avatar className="size-8 sm:size-10 shrink-0 rounded-full border border-white/10 bg-neutral-900">
-                                  <AvatarImage
-                                    src={f.awayTeam.logoUrl ?? ""}
-                                    alt={f.awayTeam.name}
-                                  />
-                                  <AvatarFallback className="font-display text-[10px] text-white font-bold">
-                                    {initials(f.awayTeam.name)}
-                                  </AvatarFallback>
-                                </Avatar>
-                                <Link
-                                  href={`/teams/${f.awayTeam.slug}`}
-                                  className="font-display text-sm sm:text-base font-bold text-white uppercase hover:text-brand-lime truncate"
-                                >
-                                  {f.awayTeam.name}
-                                </Link>
-                              </div>
-                            </div>
-
-                            <div className="col-span-3 sm:col-span-3 flex flex-col items-end justify-center gap-1 font-mono text-[11px] text-white/50">
-                              <div className="flex items-center gap-1 text-white/80 font-medium">
-                                <ClockIcon className="size-3 text-brand-lime" />
-                                <span>{timeStr}</span>
-                              </div>
-                              {f.venue && (
-                                <div className="flex items-center gap-1 truncate max-w-30 sm:max-w-40">
-                                  <MapPinIcon className="size-3 text-white/40 shrink-0" />
-                                  <span className="truncate">{f.venue}</span>
+                            <div className="shrink-0 flex flex-col items-center justify-center min-w-17.5 sm:min-w-22.5">
+                              {f.score ? (
+                                <div className="rounded-lg bg-neutral-900 px-3 py-1.5 border border-white/10 font-mono text-base sm:text-lg font-black text-white tracking-widest text-center">
+                                  {f.score.home} - {f.score.away}
+                                </div>
+                              ) : (
+                                <div className="rounded-lg bg-neutral-900 px-3 py-1 border border-white/10 font-mono text-xs font-bold text-white/50 uppercase">
+                                  VS
                                 </div>
                               )}
                             </div>
+
+                            <div className="flex-1 flex items-center justify-start gap-2.5 text-left truncate">
+                              <Avatar className="size-8 sm:size-10 shrink-0 rounded-full border border-white/10 bg-neutral-900">
+                                <AvatarImage
+                                  src={f.awayTeam.logoUrl ?? ""}
+                                  alt={f.awayTeam.name}
+                                />
+                                <AvatarFallback className="font-display text-[10px] text-white font-bold">
+                                  {initials(f.awayTeam.name)}
+                                </AvatarFallback>
+                              </Avatar>
+                              <Link
+                                href={`/teams/${f.awayTeam.slug}`}
+                                className="font-display text-sm sm:text-base font-bold text-white uppercase hover:text-brand-lime truncate"
+                              >
+                                {f.awayTeam.name}
+                              </Link>
+                            </div>
                           </div>
-                        </Link>
+
+                          <div className="col-span-3 sm:col-span-3 flex flex-col items-end justify-center gap-1 font-mono text-[11px] text-white/50">
+                            <div className="flex items-center gap-1 text-white/80 font-medium">
+                              <ClockIcon className="size-3 text-brand-lime" />
+                              <span>{timeStr}</span>
+                            </div>
+                            {f.venue && (
+                              <div className="flex items-center gap-1 truncate max-w-30 sm:max-w-40">
+                                <MapPinIcon className="size-3 text-white/40 shrink-0" />
+                                <span className="truncate">{f.venue}</span>
+                              </div>
+                            )}
+                            <span className="text-[9px] uppercase tracking-wide text-white/35">
+                              {f.status.replaceAll("_", " ")}
+                            </span>
+                            <Link
+                              href={`/fixtures/${f.id}`}
+                              className="mt-1 text-[10px] font-semibold uppercase tracking-wide text-brand-lime hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-lime"
+                            >
+                              Game centre ↗
+                            </Link>
+                          </div>
+                        </div>
                       );
                     })}
                   </div>
