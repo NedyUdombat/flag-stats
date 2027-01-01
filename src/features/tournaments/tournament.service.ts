@@ -182,7 +182,12 @@ export async function listTournamentsForTeam(teamId: string) {
   });
   const active = new Set(
     registrations
-      .filter((r) => r.status === "pending" || r.status === "approved")
+      .filter(
+        (r) =>
+          r.status === "pending" ||
+          r.status === "approved" ||
+          r.status === "invited",
+      )
       .map((r) => r.tournament?.id),
   );
   const openTournaments: OpenTournamentRow[] = (open.data ?? [])
@@ -666,20 +671,22 @@ export async function adminAddTeamToTournament({
   teamId: string;
 }) {
   const supabase = await createServerClient();
+  const { data, error } = await supabase.rpc("invite_team_to_tournament", {
+    p_tournament_id: tournamentId,
+    p_team_id: teamId,
+  } as never);
+  if (error) return fail(error);
+  return { ok: true as const, registrationId: data };
+}
 
-  const { data, error } = await supabase
-    .from("tournament_registrations")
-    .insert({
-      tournament_id: tournamentId,
-      team_id: teamId,
-      status: "invited",
-    });
-
-  if (error) {
-    return { ok: false, message: error.message };
-  }
-
-  return { ok: true, data };
+export async function acceptTournamentInvitationService(
+  registrationId: string,
+) {
+  const supabase = await createServerClient();
+  const { error } = await supabase.rpc("accept_tournament_invitation", {
+    p_registration_id: registrationId,
+  } as never);
+  return error ? fail(error) : { ok: true as const };
 }
 
 export async function listTeamTournamentInvitations(teamId: string) {

@@ -5,8 +5,8 @@ import { z } from "zod";
 import { getCurrentUser } from "@/features/users/user.service";
 import { canManageTeam } from "@/lib/permissions";
 import { rateKey, rateLimit } from "@/lib/rate-limit";
-import { createServerClient } from "@/lib/supabase/server";
 import {
+  acceptTournamentInvitationService,
   adminAddTeamToTournament,
   requestTournamentRegistration,
   reviewTournamentRegistration,
@@ -86,7 +86,7 @@ export async function adminAddTeamToTournamentAction(
   teamId: string,
 ) {
   const user = await getCurrentUser();
-  if (!user) return { ok: false, message: "Unauthorized" };
+  if (!user || !isUuid(tournamentId) || !isUuid(teamId)) return denied;
 
   const res = await adminAddTeamToTournament({
     tournamentId,
@@ -104,21 +104,11 @@ export async function inviteTeamToTournamentAction(
   teamId: string,
 ) {
   const user = await getCurrentUser();
-  if (!user) return { ok: false, message: "Unauthorized" };
-
-  const supabase = await createServerClient();
-
-  // Insert with status 'invited'
-  const { error } = await supabase.from("tournament_registrations").insert({
-    tournament_id: tournamentId,
-    team_id: teamId,
-    status: "invited",
-  });
-
-  if (error) return { ok: false, message: error.message };
-
+  if (!user || !isUuid(tournamentId) || !isUuid(teamId)) return denied;
+  const res = await adminAddTeamToTournament({ tournamentId, teamId });
+  if (!res.ok) return tournamentError(res.message);
   revalidatePath(`/admin/tournaments/${tournamentId}`);
-  return { ok: true, message: "Invitation sent to team." };
+  return tournamentOk("Invitation sent to team.");
 }
 
 // 2. Team accepts the tournament invitation
@@ -128,25 +118,20 @@ export async function acceptTournamentInvitationAction(
   tournamentId: string,
 ) {
   const user = await getCurrentUser();
-  if (!user || !canManageTeam(user, teamId))
-    return { ok: false, message: "Unauthorized", status: "error" };
+  if (
+    !user ||
+    !isUuid(registrationId) ||
+    !isUuid(teamId) ||
+    !isUuid(tournamentId) ||
+    !canManageTeam(user, teamId)
+  )
+    return denied;
 
-  const supabase = await createServerClient();
-
-  const { error } = await supabase
-    .from("tournament_registrations")
-    .update({ status: "approved" })
-    .eq("id", registrationId)
-    .eq("team_id", teamId)
-    .eq("status", "invited");
-
-  if (error) return { ok: false, message: error.message, status: "error" };
-
+  const res = await acceptTournamentInvitationService(registrationId);
+  if (!res.ok) return tournamentError(res.message);
   revalidatePath(`/admin/teams/${teamId}`);
   revalidatePath(`/admin/tournaments/${tournamentId}`);
-  return {
-    ok: true,
-    status: "success",
-    message: "Invitation accepted! You have joined the tournament.",
-  };
+  return tournamentOk(
+    "Invitation accepted. The team has joined the tournament.",
+  );
 }

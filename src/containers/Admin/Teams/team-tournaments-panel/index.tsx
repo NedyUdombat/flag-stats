@@ -58,7 +58,6 @@ export function TeamTournamentsPanel({ teamId, open, registrations }: Props) {
                     status={r.status as keyof typeof REG_TONE}
                   />
                   <ActionButton
-                    //@ts-expect-error
                     action={acceptTournamentInvitationAction.bind(
                       null,
                       r.id,

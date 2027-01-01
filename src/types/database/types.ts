@@ -2161,6 +2161,10 @@ export type Database = {
         Args: { p_token_hash: string };
         Returns: Json;
       };
+      accept_tournament_invitation: {
+        Args: { p_registration_id: string };
+        Returns: undefined;
+      };
       accept_unflagged_roster_entries: {
         Args: { p_registration_id: string };
         Returns: number;
@@ -2665,6 +2669,10 @@ export type Database = {
       };
       invite_email_has_account: { Args: { p_email: string }; Returns: boolean };
       invite_signup_details: { Args: { p_token_hash: string }; Returns: Json };
+      invite_team_to_tournament: {
+        Args: { p_team_id: string; p_tournament_id: string };
+        Returns: string;
+      };
       is_athlete_stat_excluded: {
         Args: { p_athlete_id: string; p_fixture_id: string };
         Returns: boolean;

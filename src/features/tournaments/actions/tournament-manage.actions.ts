@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/features/users/user.service";
 import { canManageTeam, canRestoreTournament } from "@/lib/permissions";
+import { rateKey, rateLimit } from "@/lib/rate-limit";
 import { fieldErrorsFrom } from "../../entities/shared";
 import { TOURNAMENT_STATUSES } from "../tournament.constants";
 import {
@@ -31,6 +32,10 @@ import {
 } from "../tournament.types";
 
 const denied = tournamentError("You don't have permission to do that.");
+const isUuid = (value: string) =>
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
+    value,
+  );
 const refresh = (id: string) => {
   revalidatePath(`/admin/tournaments/${id}`);
   revalidatePath("/admin");
@@ -149,7 +154,7 @@ export async function rotateJoinCodeAction(
   tournamentId: string,
 ): Promise<TournamentActionState> {
   const user = await getCurrentUser();
-  if (!user) return denied;
+  if (!user || !isUuid(tournamentId)) return denied;
 
   const res = await rotateJoinCodeService(tournamentId);
   if (!res.ok) return tournamentError("Error rotating join code.");
@@ -163,9 +168,14 @@ export async function joinTournamentWithCodeAction(
   code: string,
 ): Promise<TournamentActionState> {
   const user = await getCurrentUser();
-  if (!user || !canManageTeam(user, teamId)) return denied;
+  if (!user || !isUuid(teamId) || !canManageTeam(user, teamId)) return denied;
+  const normalizedCode = code.trim().toUpperCase();
+  if (!/^[A-Z0-9]{10}$/.test(normalizedCode))
+    return tournamentError("Enter a valid 10-character tournament code.");
+  if (!(await rateLimit(rateKey("tournament-join-code", user.id), 10, 3600)))
+    return tournamentError("Too many code attempts. Please try again later.");
 
-  const res = await requestRegistrationWithCodeService(code, teamId);
+  const res = await requestRegistrationWithCodeService(normalizedCode, teamId);
   if (!res.ok) return tournamentError("Error requesting tournament entry.");
 
   revalidatePath(`/admin/teams/${teamId}`);

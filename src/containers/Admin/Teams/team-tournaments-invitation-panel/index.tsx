@@ -36,7 +36,7 @@ export function TeamInvitationsPanel({
       tournamentId,
     );
 
-    setMessage(res.message);
+    setMessage(res.message ?? null);
     setLoadingId(null);
   }
 
