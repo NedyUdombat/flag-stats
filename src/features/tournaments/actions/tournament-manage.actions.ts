@@ -12,7 +12,10 @@ import {
   UpdateTournamentSchema,
 } from "../tournament.schema";
 import {
+  advanceTournamentStage,
+  assignTournamentStageTeams,
   createTournamentWithStructure,
+  generateNextKnockoutRoundService,
   generateStageFixturesService,
   requestRegistrationWithCodeService,
   restoreTournament,
@@ -83,10 +86,63 @@ export async function generateFixturesAction(
   if (!user) return denied;
 
   const res = await generateStageFixturesService(stageId, startDate);
-  if (!res.ok) return tournamentError("Error generating fixtures.");
+  if (!res.ok) return tournamentError(res.message);
 
+  revalidatePath(`/admin/tournaments/${tournamentId}/structure`);
   revalidatePath(`/admin/tournaments/${tournamentId}`);
   return tournamentOk("Fixtures generated successfully.");
+}
+
+export async function assignStageTeamsAction(
+  tournamentId: string,
+  stageId: string,
+  assignments: {
+    team_id: string;
+    group_label: string | null;
+    seed: number | null;
+  }[],
+): Promise<TournamentActionState> {
+  const user = await getCurrentUser();
+  if (!user) return denied;
+  if (!Array.isArray(assignments) || assignments.length === 0) {
+    return tournamentError("Select at least one approved team.");
+  }
+  const res = await assignTournamentStageTeams(stageId, assignments);
+  if (!res.ok) return tournamentError(res.message);
+  revalidatePath(`/admin/tournaments/${tournamentId}/structure`);
+  revalidatePath(`/admin/tournaments/${tournamentId}`);
+  return tournamentOk("Stage team assignments saved.");
+}
+
+export async function advanceTournamentStageAction(
+  tournamentId: string,
+  stageId: string,
+): Promise<TournamentActionState> {
+  const user = await getCurrentUser();
+  if (!user) return denied;
+  const res = await advanceTournamentStage(stageId);
+  if (!res.ok) return tournamentError(res.message);
+  revalidatePath(`/admin/tournaments/${tournamentId}/structure`);
+  revalidatePath(`/admin/tournaments/${tournamentId}`);
+  return tournamentOk(
+    `${res.count} qualified teams advanced to the knockout stage.`,
+  );
+}
+
+export async function generateNextKnockoutRoundAction(
+  tournamentId: string,
+  stageId: string,
+  startDate: string,
+): Promise<TournamentActionState> {
+  const user = await getCurrentUser();
+  if (!user) return denied;
+  const res = await generateNextKnockoutRoundService(stageId, startDate);
+  if (!res.ok) return tournamentError(res.message);
+  revalidatePath(`/admin/tournaments/${tournamentId}/structure`);
+  revalidatePath(`/admin/tournaments/${tournamentId}`);
+  return tournamentOk(
+    `${res.count} fixtures generated for the next knockout round.`,
+  );
 }
 
 export async function rotateJoinCodeAction(

@@ -17,8 +17,17 @@ import type {
   TournamentOptions,
 } from "./tournament.types";
 
-export type ServiceResult = { ok: true } | { ok: false; message: string };
-const fail = (e: { code?: string; message: string }): ServiceResult => ({
+// export type ServiceResult = { ok: true } | { ok: false; message: string };
+type ServiceFailure = {
+  ok: false;
+  message: string;
+};
+
+export type ServiceResult = { ok: true } | ServiceFailure;
+
+type CountServiceResult = { ok: true; count: number } | ServiceFailure;
+
+const fail = (e: { code?: string; message: string }): ServiceFailure => ({
   ok: false,
   message: tournamentErrorMessage(e.message, e.code),
 });
@@ -332,14 +341,244 @@ export async function getTournamentStages(tournamentId: string) {
 export async function generateStageFixturesService(
   stageId: string,
   startDate: string,
-) {
+): Promise<CountServiceResult> {
   const supabase = await createServerClient();
+
   const { data, error } = await supabase.rpc("generate_stage_fixtures", {
     p_stage_id: stageId,
     p_start: startDate,
   });
+
   if (error) return fail(error);
-  return { ok: true, count: data };
+
+  return { ok: true, count: Number(data ?? 0) };
+}
+export async function getTournamentStructureData(tournamentId: string) {
+  const supabase = await createServerClient();
+  const stagesResult = await supabase
+    .from("tournament_stages")
+    .select("*")
+    .eq("tournament_id", tournamentId)
+    .order("sequence_order");
+  if (stagesResult.error) throw stagesResult.error;
+  const stageIds = (stagesResult.data ?? []).map((stage) => stage.id);
+  const [
+    registrationsResult,
+    assignmentsResult,
+    standingsResult,
+    fixturesResult,
+  ] = await Promise.all([
+    supabase
+      .from("tournament_registrations")
+      .select("team_id, team:teams!inner(id, name, slug, logo_url)")
+      .eq("tournament_id", tournamentId)
+      .eq("status", "approved"),
+    supabase
+      .from("tournament_stage_teams")
+      .select("stage_id, team_id, group_label, seed, team:teams(id, name)")
+      .in("stage_id", stageIds),
+    supabase
+      .from("tournament_standings")
+      .select(
+        "stage_id, group_label, team_id, team_name, games_played, wins, draws, losses, points_for, points_against, point_differential, standings_points",
+      )
+      .eq("tournament_id", tournamentId),
+    supabase
+      .from("fixtures")
+      .select("stage_id, round, status, voided_at")
+      .eq("tournament_id", tournamentId),
+  ]);
+  const error =
+    registrationsResult.error ??
+    assignmentsResult.error ??
+    standingsResult.error ??
+    fixturesResult.error;
+  if (error) throw error;
+  const approvedTeams = (registrationsResult.data ?? []).flatMap((row) => {
+    const team = one(row.team);
+    return team ? [{ ...team, id: row.team_id }] : [];
+  });
+  return {
+    stages: stagesResult.data ?? [],
+    approvedTeams,
+    assignments: (assignmentsResult.data ?? []).map((row) => ({
+      stage_id: row.stage_id,
+      team_id: row.team_id,
+      group_label: row.group_label,
+      seed: row.seed,
+      team_name: one(row.team)?.name ?? "Unknown team",
+    })),
+    standings: (standingsResult.data ?? []).flatMap((row) =>
+      row.team_id && row.team_name
+        ? [
+            {
+              stage_id: row.stage_id ?? "",
+              group_label: row.group_label,
+              team_id: row.team_id,
+              team_name: row.team_name,
+              games_played: row.games_played ?? 0,
+              wins: row.wins ?? 0,
+              draws: row.draws ?? 0,
+              losses: row.losses ?? 0,
+              points_for: row.points_for ?? 0,
+              points_against: row.points_against ?? 0,
+              point_differential: row.point_differential ?? 0,
+              standings_points: row.standings_points ?? 0,
+            },
+          ]
+        : [],
+    ),
+    fixtureSummary: stageIds.map((stageId) => {
+      const active = (fixturesResult.data ?? []).filter(
+        (fixture) =>
+          fixture.stage_id === stageId &&
+          fixture.voided_at === null &&
+          fixture.status !== "cancelled",
+      );
+      return {
+        stage_id: stageId,
+        active_count: active.length,
+        max_round: active.reduce(
+          (max, fixture) => Math.max(max, fixture.round ?? 0),
+          0,
+        ),
+      };
+    }),
+  };
+}
+
+export async function assignTournamentStageTeams(
+  stageId: string,
+  assignments: {
+    team_id: string;
+    group_label: string | null;
+    seed: number | null;
+  }[],
+) {
+  const supabase = await createServerClient();
+  const { error } = await supabase.rpc("assign_stage_teams", {
+    p_stage_id: stageId,
+    p_assignments: assignments,
+  });
+  if (error) return fail(error);
+  return { ok: true } as const;
+}
+
+export async function advanceTournamentStage(
+  stageId: string,
+): Promise<CountServiceResult> {
+  const supabase = await createServerClient();
+  const { data: stage, error: stageError } = await supabase
+    .from("tournament_stages")
+    .select("id, tournament_id, sequence_order, config, stage_type")
+    .eq("id", stageId)
+    .maybeSingle();
+  if (stageError || !stage)
+    return { ok: false as const, message: "Stage not found." };
+  if (stage.stage_type !== "group")
+    return {
+      ok: false as const,
+      message: "Only a group stage can advance teams.",
+    };
+
+  const [standingsResult, pairsResult, assignmentsResult] = await Promise.all([
+    supabase
+      .from("tournament_standings")
+      .select(
+        "stage_id, group_label, team_id, team_name, games_played, wins, draws, losses, points_for, points_against, point_differential, standings_points",
+      )
+      .eq("stage_id", stageId),
+    supabase
+      .from("fixture_team_results")
+      .select("stage_id, team_id, opponent_id, table_points")
+      .eq("stage_id", stageId),
+    supabase
+      .from("tournament_stage_teams")
+      .select("team_id, group_label")
+      .eq("stage_id", stageId),
+  ]);
+  const error =
+    standingsResult.error ?? pairsResult.error ?? assignmentsResult.error;
+  if (error) return fail(error);
+  const cfg = (stage.config ?? {}) as Record<string, unknown>;
+  const advancePerGroup = Number(
+    cfg.advance_per_group ?? cfg.advancePerGroup ?? 2,
+  );
+  const { selectGroupQualifiers } = await import("./structure/progression");
+  const qualification = selectGroupQualifiers(
+    (standingsResult.data ?? []).flatMap((row) =>
+      row.team_id
+        ? [
+            {
+              teamId: row.team_id,
+              teamName: row.team_name ?? "Unknown team",
+              groupLabel: row.group_label,
+              gamesPlayed: row.games_played ?? 0,
+              wins: row.wins ?? 0,
+              draws: row.draws ?? 0,
+              losses: row.losses ?? 0,
+              pointsFor: row.points_for ?? 0,
+              pointsAgainst: row.points_against ?? 0,
+              pointDifferential: row.point_differential ?? 0,
+              standingsPoints: row.standings_points ?? 0,
+            },
+          ]
+        : [],
+    ),
+    (pairsResult.data ?? []).flatMap((row) =>
+      row.team_id && row.opponent_id
+        ? [
+            {
+              teamId: row.team_id,
+              opponentId: row.opponent_id,
+              pointsFor: 0,
+              pointsAgainst: 0,
+              tablePoints: row.table_points ?? 0,
+            },
+          ]
+        : [],
+    ),
+    [
+      ...new Set(
+        (assignmentsResult.data ?? [])
+          .map((row) => row.group_label)
+          .filter((value): value is string => !!value),
+      ),
+    ],
+    advancePerGroup,
+    (Array.isArray(cfg.tiebreakers)
+      ? cfg.tiebreakers
+      : [
+          "point_diff",
+          "head_to_head",
+          "points_for",
+          "points_against",
+        ]) as import("./structure/structure.constants").Tiebreaker[],
+  );
+  if (!qualification.ok)
+    return { ok: false as const, message: qualification.message };
+  const { error: advanceError } = await supabase.rpc("advance_stage", {
+    p_stage_id: stageId,
+    p_team_ids: qualification.teamIds,
+  });
+  if (advanceError) return fail(advanceError);
+  return { ok: true as const, count: qualification.teamIds.length };
+}
+
+export async function generateNextKnockoutRoundService(
+  stageId: string,
+  startDate: string,
+): Promise<CountServiceResult> {
+  const supabase = await createServerClient();
+
+  const { data, error } = await supabase.rpc("generate_next_round", {
+    p_stage_id: stageId,
+    p_start: startDate,
+  });
+
+  if (error) return fail(error);
+
+  return { ok: true, count: Number(data ?? 0) };
 }
 
 export async function getTournamentJoinCode(tournamentId: string) {

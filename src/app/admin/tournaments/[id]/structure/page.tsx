@@ -3,7 +3,7 @@ import { StructureManagementContainer } from "@/containers/Admin/Tournaments/str
 import {
   getTournament,
   getTournamentJoinCode,
-  getTournamentStages,
+  getTournamentStructureData,
 } from "@/features/tournaments/tournament.service";
 import { getCurrentUser } from "@/features/users/user.service";
 import { requireWorkspace } from "@/features/workspaces/workspace.service";
@@ -22,14 +22,18 @@ export default async function TournamentStructurePage({
   await requireWorkspace(user, "tournament", id);
   const tournament = await getTournament(id);
   if (!tournament) notFound();
-  const [stages, joinCode] = await Promise.all([
-    getTournamentStages(id),
+  const [structure, joinCode] = await Promise.all([
+    getTournamentStructureData(id),
     getTournamentJoinCode(id),
   ]);
   return (
     <StructureManagementContainer
       tournament={tournament}
-      stages={stages}
+      stages={structure.stages}
+      approvedTeams={structure.approvedTeams}
+      assignments={structure.assignments}
+      standings={structure.standings}
+      fixtureSummary={structure.fixtureSummary}
       initialJoinCode={joinCode}
     />
   );
