@@ -44,7 +44,7 @@ export function button(url: string, label: string): string {
 }
 
 export function welcomeEmailHtml(name: string): string {
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3006";
   return emailShell(`
     <h1 style="margin:0 0 16px 0;font-size:22px;line-height:1.3;color:#1d1229;">Welcome, ${escapeHtml(name)} 👋</h1>
     <p style="margin:0 0 24px 0;font-size:15px;line-height:1.6;color:#4a3d5c;">

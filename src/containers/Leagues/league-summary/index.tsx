@@ -16,7 +16,7 @@ interface LeagueSummaryProps {
 }
 
 export function LeagueSummary({ summary }: LeagueSummaryProps) {
-  const pageUrl = `${process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"}/teams/${summary.slug}`;
+  const pageUrl = `${process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3006"}/teams/${summary.slug}`;
   const fallbackTint = getLeagueTint(summary.id || summary.name || "default");
 
   return (

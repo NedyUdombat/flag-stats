@@ -17,7 +17,7 @@ import { createServerAdminClient } from "@/lib/supabase/server-admin";
 import { teamErrorMessage } from "./team.constants";
 
 const siteUrl = () =>
-  process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+  process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3006";
 const expiry = () =>
   new Date(Date.now() + INVITE_TTL_DAYS * 86_400_000).toISOString();
 

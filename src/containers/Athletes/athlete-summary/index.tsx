@@ -16,7 +16,7 @@ interface AthleteSummaryProps {
 }
 
 export async function AthleteSummary({ summary }: AthleteSummaryProps) {
-  const url = `${process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"}/athletes/${summary.slug}`;
+  const url = `${process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3006"}/athletes/${summary.slug}`;
   const jerseyNo = summary.jerseyNumber ?? summary.preferredJerseyNumber;
   const fallbackTint = getAthleteTint(
     summary.id || summary.fullName || "default",

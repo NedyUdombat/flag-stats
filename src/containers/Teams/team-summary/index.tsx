@@ -16,7 +16,7 @@ interface TeamSummaryProps {
 }
 
 export async function TeamSummary({ summary }: TeamSummaryProps) {
-  const url = `${process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"}/teams/${summary.slug}`;
+  const url = `${process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3006"}/teams/${summary.slug}`;
   const fallbackTint = getTeamTint(summary.id || summary.name || "default");
 
   return (
