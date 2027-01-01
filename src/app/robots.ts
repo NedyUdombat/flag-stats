@@ -1,7 +1,8 @@
 import type { MetadataRoute } from "next";
+import { LOCAL_URL } from "@/lib/constants";
 
 export default function robots(): MetadataRoute.Robots {
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3006";
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? LOCAL_URL;
 
   return {
     rules: [

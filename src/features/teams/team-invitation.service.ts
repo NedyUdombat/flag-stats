@@ -6,6 +6,7 @@ import {
   generateToken,
   hashToken,
 } from "@/features/invitations/invitation.token";
+import { LOCAL_URL } from "@/lib/constants";
 import { sendEmail } from "@/lib/email";
 import {
   teamAdminInviteEmailHtml,
@@ -16,8 +17,7 @@ import { createServerClient } from "@/lib/supabase/server";
 import { createServerAdminClient } from "@/lib/supabase/server-admin";
 import { teamErrorMessage } from "./team.constants";
 
-const siteUrl = () =>
-  process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3006";
+const siteUrl = () => process.env.NEXT_PUBLIC_SITE_URL ?? LOCAL_URL;
 const expiry = () =>
   new Date(Date.now() + INVITE_TTL_DAYS * 86_400_000).toISOString();
 

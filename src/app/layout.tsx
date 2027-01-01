@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { LOCAL_URL } from "@/lib/constants";
 import Providers from "./providers";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3006",
-  ),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? LOCAL_URL),
   title: {
     default: "Flag Stats",
     template: "%s | FlagStats",

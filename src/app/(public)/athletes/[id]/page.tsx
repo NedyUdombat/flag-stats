@@ -7,6 +7,7 @@ import {
   getAthletePassportSummary,
   // getAthleteRecentMatches,
 } from "@/features/athletes/athlete-passport.service";
+import { LOCAL_URL } from "@/lib/constants";
 
 // import { AthleteProfileFacts } from "@/features/public-profiles/components/profile-facts";
 // import { getAthletePublicDetails } from "@/features/public-profiles/services/public-details.service";
@@ -28,7 +29,7 @@ export default async function AthletePassportPage({
   //   getAthletePublicDetails(summary.id),
   // ]);
 
-  const _url = `${process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3006"}/athletes/${summary.slug}`;
+  const _url = `${process.env.NEXT_PUBLIC_SITE_URL ?? LOCAL_URL}/athletes/${summary.slug}`;
 
   return (
     <div className="">

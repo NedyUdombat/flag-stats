@@ -5,6 +5,7 @@ import {
   AvatarImage,
 } from "@/components/primitives/avatar";
 import type { TeamPassportSummary } from "@/features/teams/team-passport.service";
+import { LOCAL_URL } from "@/lib/constants";
 import { initials } from "@/lib/display";
 import { getTeamTint } from "@/lib/tints";
 import { cn } from "@/utils/cn";
@@ -16,7 +17,7 @@ interface TeamSummaryProps {
 }
 
 export async function TeamSummary({ summary }: TeamSummaryProps) {
-  const url = `${process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3006"}/teams/${summary.slug}`;
+  const url = `${process.env.NEXT_PUBLIC_SITE_URL ?? LOCAL_URL}/teams/${summary.slug}`;
   const fallbackTint = getTeamTint(summary.id || summary.name || "default");
 
   return (

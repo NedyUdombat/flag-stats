@@ -1,5 +1,6 @@
 import "server-only";
 
+import { LOCAL_URL } from "@/lib/constants";
 import { sendEmail } from "@/lib/email";
 import { athleteClaimEmailHtml } from "@/lib/email/templates";
 import { logServerError } from "@/lib/errors";
@@ -14,8 +15,7 @@ import type {
   MyInvitation,
 } from "./invitation.types";
 
-const siteUrl = () =>
-  process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3006";
+const siteUrl = () => process.env.NEXT_PUBLIC_SITE_URL ?? LOCAL_URL;
 
 export type SendResult =
   | { ok: true; emailSent: boolean }

@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { safeNextPath } from "@/lib/auth/safe-next";
+import { LOCAL_URL } from "@/lib/constants";
 import { sendEmail } from "@/lib/email";
 import {
   confirmEmailHtml,
@@ -173,7 +174,7 @@ async function createAccount(
   data: SignUpInput,
   next: string | null,
 ): Promise<AuthActionState> {
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3006";
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? LOCAL_URL;
   const supabaseAdmin = await createServerAdminClient();
 
   const { data: link, error } = await supabaseAdmin.auth.admin.generateLink({
@@ -308,7 +309,7 @@ export async function resendConfirmationAction(
     };
   }
 
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3006";
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? LOCAL_URL;
   const supabaseAdmin = await createServerAdminClient();
 
   // For an existing unconfirmed user, a magic link confirms the email when used.
@@ -365,7 +366,7 @@ export async function forgotPasswordAction(
     };
   }
 
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3006";
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? LOCAL_URL;
   const supabaseAdmin = await createServerAdminClient();
 
   const { data, error } = await supabaseAdmin.auth.admin.generateLink({

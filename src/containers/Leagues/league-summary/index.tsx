@@ -5,6 +5,7 @@ import {
   AvatarImage,
 } from "@/components/primitives/avatar";
 import type { LeaguePassportSummary } from "@/features/leagues/league-profile.service";
+import { LOCAL_URL } from "@/lib/constants";
 import { initials } from "@/lib/display";
 import { getLeagueTint } from "@/lib/tints";
 import { cn } from "@/utils/cn";
@@ -16,7 +17,7 @@ interface LeagueSummaryProps {
 }
 
 export function LeagueSummary({ summary }: LeagueSummaryProps) {
-  const pageUrl = `${process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3006"}/teams/${summary.slug}`;
+  const pageUrl = `${process.env.NEXT_PUBLIC_SITE_URL ?? LOCAL_URL}/teams/${summary.slug}`;
   const fallbackTint = getLeagueTint(summary.id || summary.name || "default");
 
   return (
