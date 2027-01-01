@@ -21,20 +21,38 @@ export type BracketMatch = AdminFixtureRow & {
 };
 
 function Bracket({ matches }: { matches: BracketMatch[] }) {
+  const activeMatches = matches.filter(
+    (match) => match.status !== "cancelled" && !match.voided,
+  );
   const rounds = new Map<number, BracketMatch[]>();
-  for (const match of matches) {
+  for (const match of activeMatches) {
     const round = match.round ?? 1;
     rounds.set(round, [...(rounds.get(round) ?? []), match]);
   }
   const ordered = [...rounds.entries()].sort(([a], [b]) => a - b);
   const maxRound = ordered.length ? ordered[ordered.length - 1][0] : 1;
-  const label = (round: number) => {
-    const remaining = maxRound - round;
-    if (remaining === 0) return "Final";
-    if (remaining === 1) return "Semi-finals";
-    if (remaining === 2) return "Quarter-finals";
-    return `Round of ${2 ** (remaining + 2)}`;
+  const label = (fixtures: BracketMatch[], round: number) => {
+    const isLastRound = round === maxRound;
+    if (isLastRound && fixtures.length === 1 && ordered.length > 1) {
+      return "Final";
+    }
+    if (ordered.length > 1 && fixtures.length === 2 && maxRound - round === 1) {
+      return "Semi-finals";
+    }
+    if (ordered.length > 1 && fixtures.length === 4 && maxRound - round === 2) {
+      return "Quarter-finals";
+    }
+    return `Round ${round}`;
   };
+
+  if (!activeMatches.length) {
+    return (
+      <p className="text-sm text-zs-muted">
+        The bracket will appear when active knockout fixtures have been
+        generated.
+      </p>
+    );
+  }
 
   return (
     <div className="overflow-x-auto pb-2">
@@ -42,34 +60,64 @@ function Bracket({ matches }: { matches: BracketMatch[] }) {
         {ordered.map(([round, fixtures]) => (
           <div key={round} className="flex w-64 flex-col justify-around gap-4">
             <h4 className="text-center font-display text-xs font-bold uppercase tracking-widest text-accent-gold">
-              {label(round)}
+              {label(fixtures, round)}
             </h4>
-            {fixtures
+            {[...fixtures]
               .sort((a, b) => (a.match_no ?? 0) - (b.match_no ?? 0))
-              .map((match) => (
-                <Link
-                  key={match.id}
-                  href={`/admin/fixtures/${match.id}`}
-                  className="block border border-zs-line bg-zs-panel p-3 transition-colors hover:border-accent-gold/50"
-                >
-                  <div className="flex items-center justify-between gap-3 border-b border-zs-line pb-2">
-                    <span className="truncate font-display text-sm font-bold uppercase text-zs-ink">
-                      {match.home_team_name}
-                    </span>
-                    <span className="font-data text-sm font-bold tabular-nums text-zs-ink">
-                      {match.result_status ? match.home_score : "—"}
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between gap-3 pt-2">
-                    <span className="truncate font-display text-sm font-bold uppercase text-zs-ink">
-                      {match.away_team_name}
-                    </span>
-                    <span className="font-data text-sm font-bold tabular-nums text-zs-ink">
-                      {match.result_status ? match.away_score : "—"}
-                    </span>
-                  </div>
-                </Link>
-              ))}
+              .map((match) => {
+                const approved = match.result_status === "approved";
+                const homeScore = approved ? match.home_score : null;
+                const awayScore = approved ? match.away_score : null;
+                const homeWon =
+                  approved && homeScore !== null && awayScore !== null
+                    ? homeScore > awayScore
+                    : false;
+                const awayWon =
+                  approved && homeScore !== null && awayScore !== null
+                    ? awayScore > homeScore
+                    : false;
+
+                return (
+                  <Link
+                    key={match.id}
+                    href={`/admin/fixtures/${match.id}`}
+                    className="block rounded-md border border-zs-line bg-zs-panel p-3 transition-colors hover:border-accent-gold/50"
+                  >
+                    <div className="mb-2 flex items-center justify-between gap-3 border-b border-zs-line pb-2 text-[10px] uppercase tracking-wider text-zs-muted">
+                      <span>Match {match.match_no ?? "—"}</span>
+                      <span>
+                        {approved
+                          ? "Verified"
+                          : (match.result_status ?? match.status)}
+                      </span>
+                    </div>
+                    <div
+                      className={`flex items-center justify-between gap-3 rounded px-2 py-2 ${homeWon ? "bg-accent-gold/10" : "bg-zs-raised"}`}
+                    >
+                      <span
+                        className={`truncate font-display text-sm font-bold uppercase ${homeWon ? "text-accent-gold" : "text-zs-ink"}`}
+                      >
+                        {match.home_team_name || "TBD"}
+                      </span>
+                      <span className="font-data text-sm font-bold tabular-nums text-zs-ink">
+                        {homeScore ?? "—"}
+                      </span>
+                    </div>
+                    <div
+                      className={`mt-1 flex items-center justify-between gap-3 rounded px-2 py-2 ${awayWon ? "bg-accent-gold/10" : "bg-zs-raised"}`}
+                    >
+                      <span
+                        className={`truncate font-display text-sm font-bold uppercase ${awayWon ? "text-accent-gold" : "text-zs-ink"}`}
+                      >
+                        {match.away_team_name || "TBD"}
+                      </span>
+                      <span className="font-data text-sm font-bold tabular-nums text-zs-ink">
+                        {awayScore ?? "—"}
+                      </span>
+                    </div>
+                  </Link>
+                );
+              })}
           </div>
         ))}
       </div>
@@ -108,13 +156,7 @@ export function TournamentStandingsTab({
           title="Tournament bracket"
           description="Follow each team's route through the knockout rounds to the final."
         >
-          {bracketMatches.length ? (
-            <Bracket matches={bracketMatches} />
-          ) : (
-            <p className="text-sm text-zs-muted">
-              The bracket will appear when fixtures have been generated.
-            </p>
-          )}
+          <Bracket matches={bracketMatches} />
         </Panel>
       ) : (
         <>
@@ -131,8 +173,8 @@ export function TournamentStandingsTab({
                 title={hasGroups ? stage.name : "League table"}
                 description={
                   hasGroups
-                    ? "Group standings and qualification positions."
-                    : "Tournament rankings based on completed, verified results."
+                    ? "Group standings ranked independently using verified results."
+                    : "Tournament rankings based on approved results only."
                 }
               >
                 {groups.length === 0 || rows.length === 0 ? (
@@ -181,14 +223,7 @@ export function TournamentStandingsTab({
                   title={stage.name || "Knockout stage"}
                   description="Teams advancing from the groups compete for the championship."
                 >
-                  {matches.length ? (
-                    <Bracket matches={matches} />
-                  ) : (
-                    <p className="text-sm text-zs-muted">
-                      The knockout bracket will appear when its fixtures are
-                      generated.
-                    </p>
-                  )}
+                  <Bracket matches={matches} />
                 </Panel>
               );
             })}

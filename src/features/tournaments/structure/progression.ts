@@ -47,7 +47,7 @@ export function selectGroupQualifiers(
 
     const boundary = groupRows[advancePerGroup - 1];
     const next = groupRows[advancePerGroup];
-    if (boundary.tied || next?.rank === boundary.rank) {
+    if (next && next.rank === boundary.rank) {
       return {
         ok: false,
         message: `Group ${group} has an unresolved tie at the qualification boundary. Resolve the tie before advancing.`,

@@ -6,10 +6,10 @@ import type {
 } from "../structure/structure.types";
 
 /**
- * Ranks standings per group. Points always rank first, then the tournament's
- * ordered tie-breakers. Head-to-head is a mini table among only the teams
- * still level at that step. Teams level after every step share a rank and
- * are flagged `tied` so the league can resolve it by hand.
+ * Ranks each stage/group independently. Standings points are always the first
+ * criterion, followed by the configured tiebreakers in their saved order.
+ * Head-to-head is recalculated among only the teams still level at that step.
+ * Teams level after every criterion share a rank and are marked as tied.
  */
 export function rankStandings<T extends StandingRow>(
   rows: T[],
@@ -17,75 +17,100 @@ export function rankStandings<T extends StandingRow>(
   tiebreakers: readonly Tiebreaker[],
 ): Ranked<T>[] {
   const groups = new Map<string, T[]>();
-  for (const r of rows) {
-    const k = r.groupLabel ?? "";
-    groups.set(k, [...(groups.get(k) ?? []), r]);
+  for (const row of rows) {
+    const groupKey = row.groupLabel ?? "";
+    const groupRows = groups.get(groupKey) ?? [];
+    groupRows.push(row);
+    groups.set(groupKey, groupRows);
   }
 
-  const out: Ranked<T>[] = [];
-  for (const members of groups.values()) {
+  const rankedRows: Ranked<T>[] = [];
+  const orderedGroups = [...groups.entries()].sort(([a], [b]) =>
+    a.localeCompare(b),
+  );
+
+  for (const [, members] of orderedGroups) {
     const keys = new Map<string, number[]>(
-      members.map((m) => [m.teamId, [m.standingsPoints]]),
+      members.map((member) => [member.teamId, [member.standingsPoints]]),
     );
 
-    for (const tb of tiebreakers) {
-      const snapshot = new Map(keys); // h2h must read the pre-step keys
-      for (const m of members) {
-        const prev = snapshot.get(m.teamId) as number[];
-        keys.set(m.teamId, [...prev, tbValue(tb, m, members, snapshot, pairs)]);
+    for (const tiebreaker of tiebreakers) {
+      // Every team at this step must be evaluated against the same snapshot.
+      const snapshot = new Map(keys);
+      for (const member of members) {
+        const previousKeys = snapshot.get(member.teamId) ?? [];
+        keys.set(member.teamId, [
+          ...previousKeys,
+          tiebreakerValue(tiebreaker, member, members, snapshot, pairs),
+        ]);
       }
     }
 
-    const sig = (m: T) => (keys.get(m.teamId) as number[]).join("|");
-    const cmp = (a: T, b: T) => {
-      const ka = keys.get(a.teamId) as number[];
-      const kb = keys.get(b.teamId) as number[];
-      for (let i = 0; i < ka.length; i++)
-        if (ka[i] !== kb[i]) return kb[i] - ka[i];
+    const signature = (member: T) => (keys.get(member.teamId) ?? []).join("|");
+    const compare = (left: T, right: T) => {
+      const leftKeys = keys.get(left.teamId) ?? [];
+      const rightKeys = keys.get(right.teamId) ?? [];
+      for (let index = 0; index < leftKeys.length; index += 1) {
+        const difference = (rightKeys[index] ?? 0) - (leftKeys[index] ?? 0);
+        if (difference !== 0) return difference;
+      }
       return 0;
     };
+
     const sorted = [...members].sort(
-      (a, b) => cmp(a, b) || a.teamName.localeCompare(b.teamName),
+      (left, right) =>
+        compare(left, right) || left.teamName.localeCompare(right.teamName),
     );
-    for (const m of sorted) {
-      out.push({
-        ...m,
-        rank: 1 + members.filter((o) => cmp(o, m) < 0).length,
-        tied: members.some((o) => o.teamId !== m.teamId && sig(o) === sig(m)),
+
+    for (const member of sorted) {
+      const rank =
+        1 + members.filter((other) => compare(other, member) < 0).length;
+      rankedRows.push({
+        ...member,
+        rank,
+        tied: members.some(
+          (other) =>
+            other.teamId !== member.teamId &&
+            signature(other) === signature(member),
+        ),
       });
     }
   }
-  return out;
+
+  return rankedRows;
 }
 
-function tbValue<T extends StandingRow>(
-  tb: Tiebreaker,
-  m: T,
+function tiebreakerValue<T extends StandingRow>(
+  tiebreaker: Tiebreaker,
+  member: T,
   members: T[],
   snapshot: Map<string, number[]>,
   pairs: PairResult[],
 ): number {
-  switch (tb) {
+  switch (tiebreaker) {
     case "point_diff":
-      return m.pointDifferential;
+      return member.pointDifferential;
     case "points_for":
-      return m.pointsFor;
+      return member.pointsFor;
     case "points_against":
-      return -m.pointsAgainst; // fewer is better; keys sort high-to-low
+      return -member.pointsAgainst;
     case "head_to_head": {
-      const mine = (snapshot.get(m.teamId) as number[]).join("|");
-      const level = new Set(
+      const memberSignature = (snapshot.get(member.teamId) ?? []).join("|");
+      const levelTeamIds = new Set(
         members
           .filter(
-            (o) =>
-              o.teamId !== m.teamId &&
-              (snapshot.get(o.teamId) as number[]).join("|") === mine,
+            (other) =>
+              other.teamId !== member.teamId &&
+              (snapshot.get(other.teamId) ?? []).join("|") === memberSignature,
           )
-          .map((o) => o.teamId),
+          .map((other) => other.teamId),
       );
       return pairs
-        .filter((p) => p.teamId === m.teamId && level.has(p.opponentId))
-        .reduce((s, p) => s + p.tablePoints, 0);
+        .filter(
+          (pair) =>
+            pair.teamId === member.teamId && levelTeamIds.has(pair.opponentId),
+        )
+        .reduce((total, pair) => total + pair.tablePoints, 0);
     }
   }
 }

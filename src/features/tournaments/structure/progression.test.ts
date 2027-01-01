@@ -48,11 +48,36 @@ describe("selectGroupQualifiers", () => {
     expect(result).toEqual({ ok: true, teamIds: ["a1", "b1", "a2", "b2"] });
   });
 
+  it("allows a tie when every tied team is inside the qualifying positions", () => {
+    const result = selectGroupQualifiers(
+      [
+        row("a1", "A", 9, 20),
+        row("a2", "A", 9, 20),
+        row("a3", "A", 3, -4),
+        row("b1", "B", 9, 18),
+        row("b2", "B", 6, 7),
+        row("b3", "B", 3, -5),
+      ],
+      [],
+      ["A", "B"],
+      2,
+      tiebreakers,
+    );
+
+    expect(result).toEqual({ ok: true, teamIds: ["a1", "b1", "a2", "b2"] });
+  });
+
   it("blocks progression when a tie exists at the qualification boundary", () => {
     const result = selectGroupQualifiers(
-      [row("a1", "A", 9, 20), row("a2", "A", 6, 8), row("a3", "A", 6, 8)],
+      [
+        row("a1", "A", 9, 20),
+        row("a2", "A", 6, 8),
+        row("a3", "A", 6, 8),
+        row("b1", "B", 9, 18),
+        row("b2", "B", 6, 7),
+      ],
       [],
-      ["A"],
+      ["A", "B"],
       2,
       tiebreakers,
     );
@@ -63,9 +88,9 @@ describe("selectGroupQualifiers", () => {
 
   it("rejects a group that does not contain enough ranked teams", () => {
     const result = selectGroupQualifiers(
-      [row("a1", "A", 9, 20)],
+      [row("a1", "A", 9, 20), row("b1", "B", 9, 18), row("b2", "B", 6, 7)],
       [],
-      ["A"],
+      ["A", "B"],
       2,
       tiebreakers,
     );
