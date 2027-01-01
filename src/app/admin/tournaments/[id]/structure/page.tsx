@@ -34,6 +34,7 @@ export default async function TournamentStructurePage({
       assignments={structure.assignments}
       standings={structure.standings}
       fixtureSummary={structure.fixtureSummary}
+      fixtures={structure.fixtures}
       initialJoinCode={joinCode}
     />
   );

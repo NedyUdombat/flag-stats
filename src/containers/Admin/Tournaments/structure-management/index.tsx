@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Panel } from "@/containers/Account/shared/panel";
 import {
@@ -28,8 +29,22 @@ type Assignment = {
 };
 type FixtureSummary = {
   stage_id: string;
+  total_count: number;
   active_count: number;
   max_round: number;
+};
+type FixtureWorkspaceItem = {
+  id: string;
+  stage_id: string | null;
+  round: number | null;
+  match_no: number | null;
+  scheduled_at: string;
+  status: string;
+  voided_at: string | null;
+  venue: string | null;
+  pitch: string | null;
+  home_team_name: string;
+  away_team_name: string;
 };
 type Standing = {
   stage_id: string;
@@ -56,6 +71,7 @@ export function StructureManagementContainer({
   assignments,
   standings,
   fixtureSummary,
+  fixtures,
 }: {
   tournament: Tournament;
   stages: Stage[];
@@ -64,6 +80,7 @@ export function StructureManagementContainer({
   assignments: Assignment[];
   standings: Standing[];
   fixtureSummary: FixtureSummary[];
+  fixtures: FixtureWorkspaceItem[];
 }) {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -224,7 +241,10 @@ export function StructureManagementContainer({
             const fixtureState = fixtureSummary.find(
               (item) => item.stage_id === stage.id,
             );
-            const hasActiveFixtures = (fixtureState?.active_count ?? 0) > 0;
+            const hasExistingFixtures = (fixtureState?.total_count ?? 0) > 0;
+            const stageFixtures = fixtures.filter(
+              (fixture) => fixture.stage_id === stage.id,
+            );
             const selected = drafts[stage.id] ?? {};
             const config = (stage.config ?? {}) as Record<string, unknown>;
             const groupCount = Number(config.groups ?? 2);
@@ -375,13 +395,15 @@ export function StructureManagementContainer({
                   </p>
                 )}
                 <div className="mt-4 border-t border-zs-line pt-4">
-                  {hasActiveFixtures ? (
+                  {hasExistingFixtures ? (
                     <p className="text-sm text-zs-muted">
-                      {fixtureState?.active_count} active fixtures exist
+                      {fixtureState?.total_count} fixture records exist ·{" "}
+                      {fixtureState?.active_count} active
                       {fixtureState?.max_round
                         ? ` · latest round ${fixtureState.max_round}`
                         : ""}
-                      . Initial generation is disabled.
+                      . Generation is disabled to prevent duplicate fixtures.
+                      Review the fixture list below.
                     </p>
                   ) : (
                     <button
@@ -459,37 +481,87 @@ export function StructureManagementContainer({
                     </p>
                   )}
 
-                {stage.stage_type === "knockout" && hasActiveFixtures && (
-                  <div className="mt-4 border-t border-zs-line pt-4">
-                    <label
-                      htmlFor="start-date"
-                      className="mb-2 block text-xs font-bold uppercase tracking-wide text-zs-muted"
-                    >
-                      Next round start
-                    </label>
-                    <input
-                      id="start-date"
-                      className={`${fieldInput} mb-3 max-w-xs`}
-                      type="datetime-local"
-                      value={startDate}
-                      onChange={(event) => setStartDate(event.target.value)}
-                    />
-                    <button
-                      type="button"
-                      disabled={loading || !startDate}
-                      className={buttonSecondary}
-                      onClick={() =>
-                        runAction(() =>
-                          generateNextKnockoutRoundAction(
-                            tournament.id,
-                            stage.id,
-                            new Date(startDate).toISOString(),
-                          ),
-                        )
-                      }
-                    >
-                      Generate next knockout round
-                    </button>
+                {stage.stage_type === "knockout" &&
+                  (fixtureState?.active_count ?? 0) > 0 && (
+                    <div className="mt-4 border-t border-zs-line pt-4">
+                      <label
+                        htmlFor="start-date"
+                        className="mb-2 block text-xs font-bold uppercase tracking-wide text-zs-muted"
+                      >
+                        Next round start
+                      </label>
+                      <input
+                        id="start-date"
+                        className={`${fieldInput} mb-3 max-w-xs`}
+                        type="datetime-local"
+                        value={startDate}
+                        onChange={(event) => setStartDate(event.target.value)}
+                      />
+                      <button
+                        type="button"
+                        disabled={loading || !startDate}
+                        className={buttonSecondary}
+                        onClick={() =>
+                          runAction(() =>
+                            generateNextKnockoutRoundAction(
+                              tournament.id,
+                              stage.id,
+                              new Date(startDate).toISOString(),
+                            ),
+                          )
+                        }
+                      >
+                        Generate next knockout round
+                      </button>
+                    </div>
+                  )}
+                {stageFixtures.length > 0 && (
+                  <div className="mt-5 border-t border-zs-line pt-4">
+                    <h4 className="mb-3 text-xs font-bold uppercase tracking-wide text-zs-muted">
+                      Existing fixtures ({stageFixtures.length})
+                    </h4>
+                    <div className="space-y-2">
+                      {stageFixtures.map((fixture) => (
+                        <div
+                          key={fixture.id}
+                          className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-zs-line/70 bg-zs-raised px-3 py-3"
+                        >
+                          <div className="min-w-0">
+                            <p className="text-sm font-semibold text-zs-ink">
+                              {fixture.home_team_name}{" "}
+                              <span className="text-zs-muted">vs</span>{" "}
+                              {fixture.away_team_name}
+                            </p>
+                            <p className="mt-1 text-xs text-zs-muted">
+                              {fixture.round
+                                ? `Round ${fixture.round}`
+                                : "Stage fixture"}
+                              {fixture.match_no
+                                ? ` · Match ${fixture.match_no}`
+                                : ""}
+                              {` · ${new Date(fixture.scheduled_at).toLocaleString()}`}
+                              {fixture.venue ? ` · ${fixture.venue}` : ""}
+                              {fixture.pitch ? ` · ${fixture.pitch}` : ""}
+                            </p>
+                          </div>
+                          <div className="flex items-center gap-3">
+                            <span
+                              className={`rounded-sm px-2 py-1 text-[10px] font-bold uppercase tracking-wide ${fixture.voided_at || fixture.status === "cancelled" ? "bg-zs-coral/10 text-zs-coral" : fixture.status === "completed" ? "bg-zs-lime/10 text-zs-lime" : fixture.status === "in_progress" ? "bg-zs-amber/10 text-zs-amber" : "bg-zs-panel text-zs-muted"}`}
+                            >
+                              {fixture.voided_at
+                                ? "Voided"
+                                : fixture.status.replaceAll("_", " ")}
+                            </span>
+                            <Link
+                              href={`/admin/fixtures/${fixture.id}`}
+                              className="text-xs font-semibold text-zs-coral hover:underline"
+                            >
+                              Manage fixture
+                            </Link>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 )}
               </section>

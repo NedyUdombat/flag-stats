@@ -385,8 +385,11 @@ export async function getTournamentStructureData(tournamentId: string) {
       .eq("tournament_id", tournamentId),
     supabase
       .from("fixtures")
-      .select("stage_id, round, status, voided_at")
-      .eq("tournament_id", tournamentId),
+      .select(
+        "id, stage_id, round, match_no, scheduled_at, status, voided_at, venue, pitch, home_team_id, away_team_id",
+      )
+      .eq("tournament_id", tournamentId)
+      .order("scheduled_at"),
   ]);
   const error =
     registrationsResult.error ??
@@ -394,6 +397,22 @@ export async function getTournamentStructureData(tournamentId: string) {
     standingsResult.error ??
     fixturesResult.error;
   if (error) throw error;
+  const fixtureTeamIds = [
+    ...new Set(
+      (fixturesResult.data ?? []).flatMap((fixture) => [
+        fixture.home_team_id,
+        fixture.away_team_id,
+      ]),
+    ),
+  ];
+  const fixtureTeamsResult = fixtureTeamIds.length
+    ? await supabase.from("teams").select("id, name").in("id", fixtureTeamIds)
+    : { data: [], error: null };
+  if (fixtureTeamsResult.error) throw fixtureTeamsResult.error;
+  const fixtureTeamNames = new Map(
+    (fixtureTeamsResult.data ?? []).map((team) => [team.id, team.name]),
+  );
+
   const approvedTeams = (registrationsResult.data ?? []).flatMap((row) => {
     const team = one(row.team);
     return team ? [{ ...team, id: row.team_id }] : [];
@@ -428,17 +447,34 @@ export async function getTournamentStructureData(tournamentId: string) {
           ]
         : [],
     ),
+    fixtures: (fixturesResult.data ?? []).map((fixture) => ({
+      id: fixture.id,
+      stage_id: fixture.stage_id,
+      round: fixture.round,
+      match_no: fixture.match_no,
+      scheduled_at: fixture.scheduled_at,
+      status: fixture.status,
+      voided_at: fixture.voided_at,
+      venue: fixture.venue,
+      pitch: fixture.pitch,
+      home_team_name:
+        fixtureTeamNames.get(fixture.home_team_id) ?? "Unknown team",
+      away_team_name:
+        fixtureTeamNames.get(fixture.away_team_id) ?? "Unknown team",
+    })),
     fixtureSummary: stageIds.map((stageId) => {
-      const active = (fixturesResult.data ?? []).filter(
+      const stageFixtures = (fixturesResult.data ?? []).filter(
+        (fixture) => fixture.stage_id === stageId,
+      );
+      const active = stageFixtures.filter(
         (fixture) =>
-          fixture.stage_id === stageId &&
-          fixture.voided_at === null &&
-          fixture.status !== "cancelled",
+          fixture.voided_at === null && fixture.status !== "cancelled",
       );
       return {
         stage_id: stageId,
+        total_count: stageFixtures.length,
         active_count: active.length,
-        max_round: active.reduce(
+        max_round: stageFixtures.reduce(
           (max, fixture) => Math.max(max, fixture.round ?? 0),
           0,
         ),
